@@ -6,3 +6,4 @@
 /out
 /tools/video/frames
 /tools/video/*.log
+/tools/video/frames_*

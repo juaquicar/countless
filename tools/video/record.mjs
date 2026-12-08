@@ -10,7 +10,7 @@ const TM = JSON.parse(fs.readFileSync(timingsFile, 'utf8'));
 const W = 1920, H = 1080, FPS = 25;
 const browser = await puppeteer.launch({
   executablePath: '/usr/bin/google-chrome', headless: 'new',
-  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--hide-scrollbars', `--window-size=${W},${H}`],
+  args: ['--no-sandbox', '--disable-gpu', '--hide-scrollbars', `--window-size=${W},${H}`],
 });
 const page = await browser.newPage();
 await page.evaluateOnNewDocument(() => {
@@ -67,6 +67,7 @@ async function settle(extraMs = 2500) {
 const load = async (id) => { await ev((id) => window.__cl.load(id), id); await new Promise((r) => setTimeout(r, 200)); await settle(); };
 
 const scenes = {
+  async probe({ dur }) { await frames(dur); },
   // the number appears
   async count({ dur }) {
     await frames(dur, at([[1.0, () => ev(() => { window.__cl.load('automotive02'); })]]));

@@ -6,7 +6,7 @@
 
 A d-DNNF knowledge compiler for feature models, written in Rust and compiled to WebAssembly.
 
-[**▶ Try it live**](https://juaquicar.github.io/countless/app/) · [Dossier](https://juaquicar.github.io/countless/) · [Video (ES)](VIDEO_ES) · [Video (EN)](VIDEO_EN)
+[**▶ Try it live**](https://juaquicar.github.io/countless/app/) · [Dossier](https://juaquicar.github.io/countless/) · [Video (ES)](https://youtu.be/n_Fnsk7WTSo) · [Video (EN)](https://youtu.be/do4BwoscxCo)
 
 ![countless: the configuration space of BusyBox as a galaxy](docs/img/hero.jpg)
 
@@ -50,7 +50,7 @@ features it selects). Pick an option and the universe collapses: arms go dark,
 the counter divides, features that just became mandatory light up in gold and
 impossible ones are struck out.
 
-![collapse](docs/img/collapse.jpg)
+![Every decision collapses the galaxy](docs/img/collapse.gif)
 
 ## How it works
 
