@@ -1,0 +1,15 @@
+[package]
+name = "countless-wasm"
+description = "WebAssembly build of the countless engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+countless-core = { path = "../core" }

@@ -1,0 +1,24 @@
+namespace Car
+// A toy model to read in one go: 13 features, 2 cross-tree constraints.
+features
+    Car {abstract}
+        mandatory
+            Engine
+                alternative
+                    Petrol
+                    Diesel
+                    Electric
+        optional
+            Radio
+                or
+                    FM
+                    DAB
+                    Bluetooth
+            "Tow bar"
+        [1..2]
+            Red
+            Blue
+            Green
+constraints
+    Electric => !"Tow bar"
+    (DAB | Bluetooth) => Radio

@@ -1,0 +1,92 @@
+<!doctype html>
+<html data-lang="es"><head><meta charset="utf-8">
+<style>
+:root{--bg:#05060b;--ink:#e8ebf7;--mute:#8a90ad;--gold:#f6c453;--blue:#6aa8ff;--violet:#a77bff;--red:#ff6b7a;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;width:1920px;height:1080px;background:var(--bg);color:var(--ink);font-family:"Noto Sans",system-ui,sans-serif;overflow:hidden}
+html[data-lang=en] [lang=es],html[data-lang=es] [lang=en]{display:none}
+section{display:none;position:absolute;inset:0;padding:100px 150px 210px;flex-direction:column;justify-content:center}
+section.on{display:flex}
+canvas{position:absolute;inset:0}
+section>*{position:relative}
+.kick{font:600 26px var(--mono);letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:30px}
+h1{font-size:150px;line-height:1;margin:0;letter-spacing:-.04em;font-weight:800}
+h1 b{color:var(--gold)}
+h2{font-size:76px;line-height:1.08;margin:0 0 34px;letter-spacing:-.02em;font-weight:800;max-width:1500px}
+h2 em{font-style:normal;color:var(--gold)}
+p{font-size:38px;line-height:1.4;color:#c6cbe2;max-width:1450px;margin:0 0 18px}
+.big{font:800 120px var(--mono);color:var(--gold);text-shadow:0 0 50px rgba(246,196,83,.35);margin:10px 0 24px}
+.big sup{font-size:.5em}
+.row{display:flex;gap:40px;margin-top:30px}
+.card{flex:1;border:1px solid #20263f;background:rgba(14,17,32,.8);border-radius:22px;padding:30px 34px}
+.card .n{font:800 64px var(--mono);color:var(--gold)}
+.card .l{font-size:28px;color:var(--mute);margin-top:6px}
+.flow{display:flex;align-items:center;gap:26px;margin-top:40px;font:600 34px var(--mono)}
+.flow span{border:1px solid #2a3154;border-radius:16px;padding:18px 26px;background:#0e1222}
+.flow i{color:var(--gold);font-style:normal}
+.url{font:600 46px var(--mono);color:var(--gold);margin-top:30px}
+.tags{display:flex;gap:16px;margin-top:34px}
+.tags span{font:600 26px var(--mono);border:1px solid #2a3154;border-radius:999px;padding:10px 22px;color:#c6cbe2}
+</style></head>
+<body>
+<canvas id="sky" width="1920" height="1080"></canvas>
+
+<section id="title">
+  <div class="kick">countless · Rust + WebAssembly</div>
+  <h1 lang="es">¿De cuántas formas<br>se puede <b>configurar</b>?</h1>
+  <h1 lang="en">How many ways<br>can it be <b>configured</b>?</h1>
+</section>
+
+<section id="how">
+  <div class="kick" lang="es">Compilación de conocimiento</div>
+  <div class="kick" lang="en">Knowledge compilation</div>
+  <h2 lang="es">No se cuentan una a una.<br>Se <em>compilan</em> en un circuito.</h2>
+  <h2 lang="en">You don't count them one by one.<br>You <em>compile</em> them into a circuit.</h2>
+  <div class="flow"><span>model.uvl</span><i>→</i><span>CNF</span><i>→</i><span>d-DNNF</span><i>→</i><span lang="es">contar · muestrear · condicionar</span><span lang="en">count · sample · condition</span></div>
+  <p style="margin-top:40px" lang="es">Ramificar · descomponer en componentes independientes · cachear lo ya resuelto. Después, cada consulta es una pasada lineal por el circuito.</p>
+  <p style="margin-top:40px" lang="en">Branch · split into independent components · cache what is solved. Then every query is one linear pass over the circuit.</p>
+</section>
+
+<section id="proof">
+  <div class="kick" lang="es">Validado</div>
+  <div class="kick" lang="en">Validated</div>
+  <h2 lang="es">{MODELS} modelos reales de la industria</h2>
+  <h2 lang="en">{MODELS} real-world industrial models</h2>
+  <div class="row">
+    <div class="card"><div class="n">{AGREE}</div><div class="l" lang="es">coinciden con el valor publicado</div><div class="l" lang="en">match the published value</div></div>
+    <div class="card"><div class="n">12 / 12</div><div class="l" lang="es">desacuerdos revisados: flamapy da la razón a countless</div><div class="l" lang="en">disagreements checked: flamapy sides with countless</div></div>
+    <div class="card"><div class="n">~100×</div><div class="l" lang="es">más rápido que flamapy en esos modelos</div><div class="l" lang="en">faster than flamapy on those models</div></div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="kick">open source · AGPL-3.0</div>
+  <h1>count<b>less</b></h1>
+  <div class="url">juaquicar.github.io/countless</div>
+  <div class="tags"><span>Rust</span><span>WebAssembly</span><span>#SAT</span><span>d-DNNF</span><span>UVL</span><span>feature models</span></div>
+</section>
+
+<script>
+const q = new URLSearchParams(location.search);
+document.documentElement.dataset.lang = q.get('lang') || 'es';
+const facts = JSON.parse(q.get('facts') || '{}');
+for (const el of document.querySelectorAll('h2,.n')) for (const [k, v] of Object.entries(facts)) el.innerHTML = el.innerHTML.replace('{' + k + '}', v);
+document.getElementById(q.get('s') || 'title').classList.add('on');
+// a still galaxy behind the slides
+const c = document.getElementById('sky').getContext('2d');
+let s = 7; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const g = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(6.283 * rnd());
+c.globalCompositeOperation = 'lighter';
+for (let i = 0; i < 2600; i++) {
+  const arm = Math.floor(rnd() * 6), r = 0.12 + 0.88 * rnd();
+  const th = arm / 6 * 6.283 + 2.7 * r + 0.18 * g();
+  const x = 1380 + 520 * r * Math.cos(th), y = 560 + 300 * r * Math.sin(th);
+  c.globalAlpha = 0.25 + 0.35 * rnd();
+  c.fillStyle = ['#a77bff', '#6aa8ff', '#bee6ff', '#ffdf8e'][Math.min(3, Math.floor(r * 4))];
+  c.beginPath(); c.arc(x, y, 0.8 + rnd() * 1.6, 0, 6.283); c.fill();
+}
+c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+const grd = c.createLinearGradient(0, 0, 1920, 0); grd.addColorStop(0, 'rgba(5,6,11,.97)'); grd.addColorStop(0.55, 'rgba(5,6,11,.75)'); grd.addColorStop(1, 'rgba(5,6,11,.1)');
+c.fillStyle = grd; c.fillRect(0, 0, 1920, 1080);
+</script>
+</body></html>

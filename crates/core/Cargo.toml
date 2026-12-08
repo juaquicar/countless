@@ -1,0 +1,12 @@
+[package]
+name = "countless-core"
+description = "Exact configuration counting for feature models: UVL parser, CNF encoder and a d-DNNF knowledge compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+num-bigint = { version = "0.4", default-features = false, features = ["std"] }
+num-traits = "0.2"

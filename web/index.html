@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>countless · every configuration, counted</title>
+<meta name="description" content="Count every valid configuration of a software product line, exactly, in your browser. A d-DNNF knowledge compiler in Rust + WebAssembly.">
+<style>
+:root{--bg:#05060b;--panel:#0b0d16;--line:#1b1f33;--ink:#e8ebf7;--mute:#8a90ad;--gold:#f6c453;--gold2:#ffdf8e;--blue:#6aa8ff;--violet:#a77bff;--red:#ff6b7a;--green:#4fe3a6}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+.mono{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
+#app{display:grid;grid-template-columns:360px 1fr;grid-template-rows:56px 1fr;height:100%}
+header{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:linear-gradient(#0a0c15,#070810)}
+.logo{font-weight:800;letter-spacing:.5px;font-size:18px}
+.logo b{color:var(--gold)}
+header select,header button,.btn{background:#121626;color:var(--ink);border:1px solid #262b45;border-radius:8px;padding:7px 11px;font:inherit;cursor:pointer}
+header select{max-width:340px}
+.btn:hover,header button:hover{border-color:var(--gold)}
+.spacer{flex:1}
+header a{color:var(--mute);text-decoration:none;font-size:13px}
+header a:hover{color:var(--ink)}
+aside{border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#search{margin:12px;padding:8px 10px;background:#070912;border:1px solid #23283f;border-radius:8px;color:var(--ink);font:inherit}
+#legend{padding:0 14px 8px;color:var(--mute);font-size:12px;display:flex;gap:10px;flex-wrap:wrap}
+#tree{overflow:auto;flex:1;padding:0 6px 20px}
+.row{display:grid;grid-template-columns:16px 22px 1fr 64px;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;cursor:default;white-space:nowrap}
+.row:hover{background:#121628}
+.car{color:var(--mute);cursor:pointer;font-size:10px;text-align:center}
+.tog{width:20px;height:18px;border-radius:5px;border:1px solid #2b3150;display:grid;place-items:center;font-size:11px;cursor:pointer;color:var(--mute)}
+.tog.on{background:var(--gold);border-color:var(--gold);color:#1a1300;font-weight:800}
+.tog.off{background:#3a1520;border-color:var(--red);color:var(--red);font-weight:800}
+.nm{overflow:hidden;text-overflow:ellipsis}
+.nm small{color:#5b6185;margin-left:5px;font-size:10.5px}
+.bar{height:6px;background:#161a2c;border-radius:3px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--blue),var(--violet));border-radius:3px;transition:width .5s}
+.row.core .nm{color:var(--gold2)}
+.row.core .bar i{background:var(--gold)}
+.row.dead .nm{color:#4b5070;text-decoration:line-through}
+.row.dead .tog{opacity:.35;cursor:not-allowed}
+.row.flash{animation:fl .9s}
+@keyframes fl{0%{background:#3b3216}100%{background:transparent}}
+main{position:relative;min-width:0;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#hud{position:absolute;left:0;right:0;top:26px;text-align:center;pointer-events:none}
+#count{font-size:clamp(34px,5.4vw,76px);font-weight:800;color:var(--gold);text-shadow:0 0 30px rgba(246,196,83,.35);letter-spacing:-1px}
+#count sup{font-size:.55em;margin-left:2px}
+#sub{color:var(--mute);font-size:15px;margin-top:2px}
+#cmp{color:#c9cde4;font-size:13px;margin-top:8px;min-height:18px}
+#delta{position:absolute;left:50%;top:150px;transform:translateX(-50%);font-weight:700;font-size:20px;opacity:0;pointer-events:none;color:var(--red);transition:opacity .25s}
+#stats{position:absolute;left:18px;bottom:16px;color:var(--mute);font-size:12px;line-height:1.6}
+#stats b{color:var(--ink);font-weight:600}
+#armsLegend{position:absolute;left:0;right:0;bottom:84px;text-align:center;color:#6f7596;font-size:12px;pointer-events:none}
+#armsLegend b{color:#aab0d0;font-weight:600}
+#tools{position:absolute;right:18px;bottom:16px;display:flex;gap:8px}
+#path{position:absolute;right:18px;top:18px;max-width:330px;font-size:12px;color:var(--mute);text-align:right;line-height:1.7}
+#path .st{color:var(--ink)}
+#path .cut{color:var(--red)}
+#overlay{position:absolute;inset:0;display:none;place-items:center;background:rgba(3,4,8,.72);z-index:5}
+#overlay .box{max-width:min(860px,90vw);max-height:76vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+#overlay h3{margin:0 0 10px}
+#digits{word-break:break-all;color:var(--gold2);font-size:13px;line-height:1.55}
+#busy{position:absolute;inset:0;display:none;place-items:center;z-index:4;background:rgba(5,6,11,.6);font-size:15px;color:var(--mute)}
+#busy .sp{width:46px;height:46px;border:3px solid #22284a;border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#drop{position:absolute;inset:12px;border:2px dashed var(--gold);border-radius:16px;display:none;place-items:center;font-size:20px;color:var(--gold);z-index:6;background:rgba(5,6,11,.8)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip{background:#141a30;border:1px solid #2a3154;border-radius:999px;padding:3px 10px;font-size:12px}
+@media (max-width:820px){#app{grid-template-columns:1fr;grid-template-rows:56px 46vh 1fr}aside{order:3}header select{max-width:150px}#path{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div class="logo">count<b>less</b></div>
+  <select id="models"></select>
+  <button id="open">Open .uvl</button>
+  <input id="file" type="file" accept=".uvl,.dimacs,.cnf,.txt" hidden>
+  <div class="spacer"></div>
+  <a href="../">About</a>
+  <a href="https://github.com/juaquicar/countless">GitHub</a>
+</header>
+<aside>
+  <input id="search" placeholder="Search features…" autocomplete="off">
+  <div id="legend"><span><b style="color:var(--gold)">gold</b> = in every configuration</span><span><s>struck</s> = in none</span><span>bar = share of configurations</span></div>
+  <div id="tree"></div>
+</aside>
+<main>
+  <canvas id="sky"></canvas>
+  <div id="hud">
+    <div id="count" class="mono">…</div>
+    <div id="sub">valid configurations</div>
+    <div id="cmp"></div>
+  </div>
+  <div id="delta" class="mono"></div>
+  <div id="path"></div>
+  <div id="stats"></div>
+  <div id="armsLegend"></div>
+  <div id="tools">
+    <button class="btn" id="bRandom">🎲 Random configuration</button>
+    <button class="btn" id="bDigits">Every digit</button>
+    <button class="btn" id="bReset">Reset</button>
+  </div>
+  <div id="busy"><div><div class="sp"></div><div id="busyMsg">Compiling…</div></div></div>
+  <div id="overlay"><div class="box" id="obox"></div></div>
+  <div id="drop">Drop a .uvl or DIMACS file</div>
+</main>
+</div>
+<script>
+const EXAMPLES = [/*__EXAMPLES__*/];
+const $ = (s) => document.querySelector(s);
+const worker = new Worker('worker.js');
+let nextId = 1; const waiting = new Map();
+worker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); f && f(e.data); };
+const ask = (msg) => new Promise((res) => { const id = nextId++; waiting.set(id, res); worker.postMessage({ id, ...msg }); });
+
+let M = null;            // loaded model summary
+let choice = new Map();  // feature -> 1 / -1
+let share = [];
+let kids = [];
+let open = new Set();
+let rows = new Map();
+let curLog = 0, shownLog = 0, baseLog = 0, trail = [];
+
+// ------------------------------------------------------------ numbers
+const ATOMS = 80;
+function fmtLog(l, exact) {
+  if (!isFinite(l)) return '0';
+  if (l < 15 && exact) return Number(exact).toLocaleString('en-US');
+  if (l < 15) return Math.round(Math.pow(10, l)).toLocaleString('en-US');
+  const e = Math.floor(l), m = Math.pow(10, l - e);
+  return `${m.toFixed(3)} × 10<sup>${e.toLocaleString('en-US')}</sup>`;
+}
+function compare(l) {
+  if (!isFinite(l)) return 'No valid configuration: these choices contradict each other.';
+  if (l > ATOMS + 1) return `10^${Math.floor(l - ATOMS).toLocaleString('en-US')} times the number of atoms in the observable universe`;
+  if (l > 18) return `checking one per nanosecond would take 10^${Math.floor(l - 9 - 7.5)} years`;
+  if (l > 9.9) return 'more than there are people on Earth';
+  if (l > 6) return 'about ' + Math.round(Math.pow(10, l)).toLocaleString('en-US') + ' — a city of products';
+  if (l > 0.01) return 'small enough to test every one';
+  return 'exactly one configuration left';
+}
+function setCount(q) {
+  curLog = q.log10;
+  M.exact = q.count;
+  const from = shownLog, to = q.log10, t0 = performance.now();
+  const dur = 900;
+  function step(t) {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    shownLog = isFinite(to) ? from + (to - from) * e : to;
+    $('#count').innerHTML = k < 1 && isFinite(to) ? fmtLog(shownLog) : fmtLog(to, q.count);
+    if (k < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+  $('#cmp').textContent = compare(to);
+}
+
+// ------------------------------------------------------------ tree
+function buildTree() {
+  kids = M.tree.map(() => []);
+  M.roots = [];
+  M.tree.forEach((f, i) => (f[1] >= 0 ? kids[f[1]].push(i) : M.roots.push(i)));
+  open = new Set(M.roots);
+  if (M.roots.length === 1) kids[M.roots[0]].forEach((k) => kids[k].length && kids[k].length < 12 && open.add(k));
+  renderTree();
+}
+function rowHtml(i, depth) {
+  const f = M.tree[i];
+  const st = choice.get(i);
+  const sh = share[i];
+  const cls = sh === 2 ? 'core' : sh === -1 ? 'dead' : '';
+  const g = f[2] !== 'root' && f[2] !== 'mandatory' && f[2] !== 'optional' ? `<small>${f[2]}</small>` : f[2] === 'mandatory' ? '<small>mandatory</small>' : '';
+  const pct = sh === 2 ? 100 : sh === -1 ? 0 : (sh || 0) * 100;
+  return `<div class="row ${cls}" data-i="${i}" style="padding-left:${6 + depth * 14}px" title="${esc(f[0])} — ${pct.toFixed(2)}% of configurations">
+    <span class="car">${kids[i].length ? (open.has(i) ? '▾' : '▸') : ''}</span>
+    <span class="tog ${st === 1 ? 'on' : st === -1 ? 'off' : ''}">${st === 1 ? '✓' : st === -1 ? '✕' : ''}</span>
+    <span class="nm">${esc(f[0])}${g}</span>
+    <span class="bar"><i style="width:${pct}%"></i></span></div>`;
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function renderTree() {
+  const q = $('#search').value.trim().toLowerCase();
+  const out = [];
+  if (q) {
+    let n = 0;
+    for (let i = 0; i < M.tree.length && n < 300; i++) if (M.tree[i][0].toLowerCase().includes(q)) { out.push(rowHtml(i, 0)); n++; }
+  } else {
+    let budget = 1500;
+    const walk = (i, d) => {
+      if (budget-- <= 0) return;
+      out.push(rowHtml(i, d));
+      if (open.has(i)) for (const k of kids[i]) walk(k, d + 1);
+    };
+    M.roots.forEach((r) => walk(r, 0));
+  }
+  $('#tree').innerHTML = out.join('');
+}
+$('#tree').addEventListener('click', (e) => {
+  const row = e.target.closest('.row'); if (!row) return;
+  const i = +row.dataset.i;
+  if (e.target.classList.contains('car')) { open.has(i) ? open.delete(i) : open.add(i); renderTree(); return; }
+  if (e.target.closest('.tog') || e.target.closest('.nm')) {
+    if (share[i] === -1 && !choice.has(i)) return;
+    const s = choice.get(i);
+    if (s === undefined) choice.set(i, 1); else if (s === 1) choice.set(i, -1); else choice.delete(i);
+    if (share[i] === 2 && choice.get(i) === 1) choice.delete(i); // forced anyway: skip to "off"
+    update(i);
+  }
+});
+$('#search').addEventListener('input', renderTree);
+
+// ------------------------------------------------------------ queries
+const assumeStr = () => [...choice].map(([f, v]) => `${f}:${v}`).join(',');
+let busyQ = false; const queue = [];
+async function update(changed) {
+  queue.push(changed);
+  if (busyQ) return;
+  busyQ = true;
+  while (queue.length) await updateOne(queue.shift());
+  busyQ = false;
+}
+async function updateOne(changed) {
+  const before = curLog;
+  const q = await ask({ op: 'query', assume: assumeStr() });
+  const prevShare = share;
+  share = q.share;
+  setCount(q);
+  if (changed !== undefined) {
+    const v = choice.get(changed);
+    const name = M.tree[changed][0];
+    trail.push({ name, v, from: before, to: q.log10 });
+    flashDelta(before, q.log10);
+  }
+  renderTree();
+  // flash rows that just became forced
+  prevShare && share.forEach((s, i) => { if ((s === 2 || s === -1) && prevShare[i] !== s) { const r = document.querySelector(`.row[data-i="${i}"]`); r && r.classList.add('flash'); } });
+  renderPath();
+  $('#stats').innerHTML = statsHtml(q.ms);
+  await refreshSky();
+}
+function flashDelta(a, b) {
+  const d = $('#delta');
+  if (!isFinite(b)) d.textContent = '→ 0';
+  else if (a - b > 0.005) d.textContent = a - b >= 3 ? `÷ 10^${(a - b).toFixed(1)}` : `÷ ${Math.pow(10, a - b).toFixed(2)}`;
+  else d.textContent = 'no change';
+  d.style.opacity = 1; setTimeout(() => (d.style.opacity = 0), 1300);
+}
+function renderPath() {
+  if (!trail.length) { $('#path').innerHTML = ''; return; }
+  $('#path').innerHTML = trail.slice(-8).map((h) => `<div><span class="st">${h.v === 1 ? '+' : h.v === -1 ? '−' : '·'} ${esc(h.name)}</span> <span class="cut">${isFinite(h.to) ? (h.from - h.to >= 0.05 ? '÷10^' + (h.from - h.to).toFixed(1) : (h.to > h.from ? '×10^' + (h.to - h.from).toFixed(1) : '=')) : '→ 0'}</span></div>`).join('');
+}
+function statsHtml(ms) {
+  return `<b>${M.features.toLocaleString()}</b> features · <b>${M.clauses.toLocaleString()}</b> clauses · ${M.constraints} constraints${M.skipped ? ` (${M.skipped} non-Boolean ignored)` : ''}<br>
+  circuit <b>${M.nodes.toLocaleString()}</b> nodes / ${M.edges.toLocaleString()} edges · compiled in <b>${(M.ms / 1000).toFixed(2)} s</b> · this query <b>${ms.toFixed(0)} ms</b><br>
+  all in your browser: Rust → WebAssembly, no server`;
+}
+
+// ------------------------------------------------------------ the sky
+const cv = $('#sky'), cx = cv.getContext('2d');
+let stars = [], ghosts = [], view = { x0: -1, x1: 1, y0: -1, y1: 1 }, target = view;
+function fit(list) {
+  if (!list.length) return target;
+  const q = (a, p) => { const s = [...a].sort((u, v) => u - v); return s[Math.floor(p * (s.length - 1))]; };
+  const xs = list.map((s) => s.x), ys = list.map((s) => s.y);
+  let v = { x0: q(xs, 0.02), x1: q(xs, 0.98), y0: q(ys, 0.02), y1: q(ys, 0.98) };
+  // keep the aspect of the canvas so clusters are not stretched
+  const W = cv.width || 16, H = (cv.height || 9) * 0.66;
+  let w = Math.max(v.x1 - v.x0, 1e-3), h = Math.max(v.y1 - v.y0, 1e-3);
+  if (w / h > W / H) h = w * H / W; else w = h * W / H;
+  const cx0 = (v.x0 + v.x1) / 2, cy0 = (v.y0 + v.y1) / 2;
+  return { x0: cx0 - w / 2, x1: cx0 + w / 2, y0: cy0 - h / 2, y1: cy0 + h / 2 };
+}
+function resize() { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; }
+addEventListener('resize', resize);
+function hash(i) { let x = Math.imul(i ^ 0x9e3779b9, 0x85ebca6b); x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+function gauss(i) { const u = hash(i * 2 + 1) || 1e-9, v = hash(i * 2 + 2); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * v); }
+function color(t) { // size -> colour (violet .. blue .. white-gold)
+  const stops = [[167, 123, 255], [106, 168, 255], [190, 230, 255], [255, 223, 142]];
+  const x = Math.max(0, Math.min(0.999, t)) * (stops.length - 1), k = Math.floor(x), f = x - k;
+  const a = stops[k], b = stops[k + 1];
+  return `rgb(${a[0] + (b[0] - a[0]) * f | 0},${a[1] + (b[1] - a[1]) * f | 0},${a[2] + (b[2] - a[2]) * f | 0})`;
+}
+let sizeLo = 0, sizeHi = 1, seed = 1, ARMS = [], xyScale = 1;
+// The galaxy: each star is one uniformly drawn valid configuration.
+// Its arm is the combination of the features that split the space most
+// evenly; its distance from the core is the size of the product (how many
+// features it selects); the spread inside an arm comes from the rest of
+// its features.
+function toStars(pts, born) {
+  const out = [], nA = 1 << ARMS.length;
+  for (let i = 0; i < pts.length; i += 4) {
+    const j = seed * 100000 + i;
+    const t = Math.max(0, Math.min(1, (pts[i + 2] - sizeLo) / (sizeHi - sizeLo)));
+    const r = 0.12 + 0.88 * t + 0.04 * gauss(j + 11);
+    const spread = 0.20 * (pts[i] / xyScale) + 0.10 * gauss(j + 13);
+    const th = (pts[i + 3] / nA) * 6.2832 + 2.7 * r + spread;
+    out.push({ x: r * Math.cos(th), y: r * Math.sin(th) * 0.62, s: pts[i + 2], arm: pts[i + 3], jx: gauss(j), jy: gauss(j + 7), tw: hash(j + 3) * 6.28, r: 0.6 + hash(j + 5) * 1.4, born, alive: 1 });
+  }
+  return out;
+}
+function chooseArms() {
+  // up to three features closest to a 50/50 split, not nested in each other
+  const cand = [];
+  share.forEach((v, i) => { if (v > 0 && v < 1 && v !== 2 && v !== -1) cand.push([Math.abs(v - 0.5), i]); });
+  cand.sort((a, b) => a[0] - b[0]);
+  const pick = [];
+  const anc = (i) => { const s = new Set(); while (i >= 0) { s.add(i); i = M.tree[i][1]; } return s; };
+  for (const [, i] of cand) {
+    if (pick.length === 3) break;
+    if (pick.some((p) => anc(i).has(p) || anc(p).has(i))) continue;
+    pick.push(i);
+  }
+  ARMS = pick;
+}
+const sampleArg = (a) => a + '|' + ARMS.join(',');
+async function initSky() {
+  seed = 1; chooseArms();
+  const r = await ask({ op: 'sample', assume: sampleArg(''), n: 2600, seed });
+  const pts = r.pts, ss = [], xs = [];
+  for (let i = 0; i < pts.length; i += 4) { ss.push(pts[i + 2]); xs.push(Math.abs(pts[i])); }
+  const q = (a, p) => { const s = [...a].sort((u, v) => u - v); return s[Math.floor(p * (s.length - 1))] || 0; };
+  sizeLo = q(ss, 0.02); sizeHi = Math.max(q(ss, 0.98), sizeLo + 1); xyScale = q(xs, 0.9) || 1;
+  stars = toStars(pts, performance.now() - 2000); ghosts = [];
+  view = target = fit(stars);
+  $('#armsLegend').innerHTML = ARMS.length ? `galaxy arms = on/off combinations of <b>${ARMS.map((i) => esc(M.tree[i][0])).join('</b>, <b>')}</b> · distance from the core = product size` : '';
+}
+async function refreshSky() {
+  const a = assumeStr();
+  const f = await ask({ op: 'filter', assume: a });
+  const now = performance.now();
+  // stars that died drift out and fade
+  const keep = [];
+  stars.forEach((s, i) => { if (f.mask[i] === '1') keep.push(s); else ghosts.push({ ...s, died: now }); });
+  if (!isFinite(curLog)) { stars = []; return; }
+  seed++;
+  const r = await ask({ op: 'sample', assume: sampleArg(a), n: 2600, seed });
+  // newborns: a fresh uniform sample of what is left
+  stars = toStars(r.pts, performance.now() + 350);
+  target = fit(stars);
+}
+function draw(t) {
+  const W = cv.width, H = cv.height, d = devicePixelRatio;
+  cx.globalCompositeOperation = 'source-over';
+  cx.fillStyle = '#05060b'; cx.fillRect(0, 0, W, H);
+  for (const k of ['x0', 'x1', 'y0', 'y1']) view[k] += (target[k] - view[k]) * 0.045;
+  const pad = 0.08, top = 0.30;
+  const sx = (x) => (pad + (1 - 2 * pad) * (x - view.x0) / ((view.x1 - view.x0) || 1)) * W;
+  const sy = (y) => (top + (1 - top - 0.12) * (y - view.y0) / ((view.y1 - view.y0) || 1)) * H;
+  // faint background dust
+  cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 140; i++) { cx.fillStyle = 'rgba(150,160,220,.08)'; cx.fillRect(hash(i) * W, hash(i + 999) * H, d, d); }
+  const jit = Math.max(view.x1 - view.x0, view.y1 - view.y0) * 0.006;
+  ghosts = ghosts.filter((g) => t - g.died < 1400);
+  for (const g of ghosts) {
+    const k = (t - g.died) / 1400;
+    const x = sx(g.x + g.jx * jit), y = sy(g.y + g.jy * jit);
+    const cxm = W / 2, cym = H * 0.6;
+    const px = x + (x - cxm) * k * 0.6, py = y + (y - cym) * k * 0.6;
+    cx.globalAlpha = (1 - k) * 0.55; cx.fillStyle = '#ff6b7a';
+    cx.beginPath(); cx.arc(px, py, g.r * d * (1 + k), 0, 6.283); cx.fill();
+  }
+  for (const s of stars) {
+    const age = Math.min(1, Math.max(0, (t - s.born) / 900));
+    if (age <= 0) continue;
+    const x = sx(s.x + s.jx * jit), y = sy(s.y + s.jy * jit);
+    const tw = 0.75 + 0.25 * Math.sin(t / 700 + s.tw);
+    cx.globalAlpha = age * tw * 0.9;
+    cx.fillStyle = color((s.s - sizeLo) / (sizeHi - sizeLo));
+    const r = s.r * d * (1.6 - 0.6 * age);
+    cx.beginPath(); cx.arc(x, y, r, 0, 6.283); cx.fill();
+    cx.globalAlpha = age * tw * 0.07;
+    cx.beginPath(); cx.arc(x, y, r * 3, 0, 6.283); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+
+// ------------------------------------------------------------ loading
+async function load(text, name) {
+  $('#busy').style.display = 'grid';
+  $('#busyMsg').textContent = `Compiling ${name} into a d-DNNF circuit…`;
+  const r = await ask({ op: 'load', text });
+  if (r.error) { $('#busy').style.display = 'none'; alert('Could not load: ' + r.error); return; }
+  M = r; M.name = name; choice = new Map(); trail = []; shownLog = 0;
+  $('#busyMsg').textContent = 'Drawing the configuration space…';
+  const q = await ask({ op: 'query', assume: '' });
+  share = q.share; baseLog = q.log10;
+  $('#sub').textContent = `valid configurations of ${name}`;
+  buildTree(); setCount(q); renderPath();
+  $('#stats').innerHTML = statsHtml(q.ms);
+  await initSky();
+  $('#busy').style.display = 'none';
+}
+async function loadExample(i) {
+  const ex = EXAMPLES[i];
+  $('#busy').style.display = 'grid';
+  $('#busyMsg').textContent = ex.url ? `Downloading ${ex.title} from GitHub…` : 'Loading…';
+  const t = await (await fetch(ex.url || 'models/' + ex.file)).text();
+  await load(t, ex.title);
+  window.history.replaceState(null, '', '#' + ex.id);
+}
+$('#models').innerHTML = EXAMPLES.map((e, i) => `<option value="${i}">${e.title} — ${e.blurb}</option>`).join('');
+$('#models').onchange = (e) => loadExample(+e.target.value);
+$('#open').onclick = () => $('#file').click();
+$('#file').onchange = async (e) => { const f = e.target.files[0]; if (f) load(await f.text(), f.name); };
+addEventListener('dragover', (e) => { e.preventDefault(); $('#drop').style.display = 'grid'; });
+addEventListener('dragleave', (e) => { if (e.target === $('#drop')) $('#drop').style.display = 'none'; });
+addEventListener('drop', async (e) => { e.preventDefault(); $('#drop').style.display = 'none'; const f = e.dataTransfer.files[0]; if (f) load(await f.text(), f.name); });
+$('#bReset').onclick = () => { choice = new Map(); trail = []; update(); };
+$('#overlay').onclick = (e) => { if (e.target.id === 'overlay') $('#overlay').style.display = 'none'; };
+$('#bDigits').onclick = async () => {
+  const r = await ask({ op: 'digits', assume: assumeStr() });
+  const d = r.digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  $('#obox').innerHTML = `<h3>All ${r.digits.length.toLocaleString()} digits</h3><div id="digits" class="mono">${d}</div>`;
+  $('#overlay').style.display = 'grid';
+};
+$('#bRandom').onclick = async () => {
+  const r = await ask({ op: 'one', assume: assumeStr(), seed: (Math.random() * 1e9) | 0 });
+  const leaves = r.on.filter((i) => !kids[i].length && !M.tree[i][3]);
+  $('#obox').innerHTML = `<h3>One configuration, drawn uniformly at random</h3>
+  <div style="color:var(--mute)">${leaves.length} of ${M.features} features selected. Every one of the ${fmtLog(curLog, M.exact)} valid configurations had the same chance.</div>
+  <div class="chips">${leaves.map((i) => `<span class="chip">${esc(M.tree[i][0])}</span>`).join('')}</div>`;
+  $('#overlay').style.display = 'grid';
+};
+// Hooks for scripted demos and the film recorder.
+window.__cl = {
+  load: (id) => { const i = EXAMPLES.findIndex((e) => e.id === id); $('#models').value = i; return loadExample(i); },
+  set: (name, v) => { const i = M.tree.findIndex((f) => f[0] === name); if (i < 0) return false; v ? choice.set(i, v) : choice.delete(i); update(i); return true; },
+  idle: () => !busyQ && $('#busy').style.display === 'none',
+  reset: () => $('#bReset').click(),
+  random: () => $('#bRandom').click(),
+  digits: () => $('#bDigits').click(),
+  close: () => ($('#overlay').style.display = 'none'),
+  search: (q) => { $('#search').value = q; renderTree(); },
+  arms: () => ARMS.map((i) => M.tree[i][0]),
+};
+resize(); requestAnimationFrame(draw);
+const start = Math.max(0, EXAMPLES.findIndex((e) => '#' + e.id === location.hash));
+$('#models').value = start; loadExample(start);
+</script>
+</body>
+</html>

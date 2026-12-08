@@ -1,0 +1,11 @@
+[
+ {"id":"automotive02","title":"Automotive product line","blurb":"18,616 features — a car maker's real model","file":"automotive02.uvl"},
+ {"id":"car","title":"A toy car","blurb":"13 features, read it in one go","file":"car.uvl"},
+ {"id":"cnn","title":"Neural-network architectures","blurb":"every CNN a generator can build","file":"cnn-architecture.uvl"},
+ {"id":"busybox","title":"BusyBox","blurb":"the Swiss-army knife of embedded Linux","file":"busybox.uvl"},
+ {"id":"ecos","title":"eCos embedded OS (aeb board)","blurb":"real-time OS kernel options","file":"ecos-aeb.uvl"},
+ {"id":"automotive01","title":"Automotive product line #1","blurb":"2,513 features","file":"automotive01.uvl"},
+ {"id":"erp","title":"ERP system","blurb":"enterprise software, 59k constraints","file":"erp.uvl"},
+ {"id":"printer","title":"Printer firmware","blurb":"172 features","file":"printer.uvl"},
+ {"id":"megatron","title":"Megatron-LM training config","blurb":"jagalindo/megatron-lm-uvl, fetched live (~1 min)","url":"https://raw.githubusercontent.com/jagalindo/megatron-lm-uvl/main/megatron_lm.uvl"}
+]

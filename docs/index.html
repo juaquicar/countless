@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>countless — every configuration, counted exactly</title>
+<meta name="description" content="countless counts every valid configuration of a software product line, exactly, in your browser. A d-DNNF knowledge compiler in Rust + WebAssembly.">
+<meta property="og:title" content="countless — every configuration, counted exactly">
+<meta property="og:description" content="18,616 options. A 1,535-digit number of valid configurations. Counted exactly in a second, in your browser. Rust + WebAssembly.">
+<meta property="og:image" content="https://juaquicar.github.io/countless/img/hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--bg:#05060b;--panel:#0b0d16;--line:#1b1f33;--ink:#e8ebf7;--mute:#8a90ad;--gold:#f6c453;--blue:#6aa8ff;--violet:#a77bff;--red:#ff6b7a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html[data-lang=en] [lang=es],html[data-lang=es] [lang=en]{display:none!important}
+.mono,code,pre{font-family:ui-monospace,"JetBrains Mono","SF Mono",Menlo,Consolas,monospace}
+a{color:var(--gold)}
+nav{position:sticky;top:0;z-index:5;display:flex;gap:22px;align-items:center;padding:12px 28px;background:rgba(5,6,11,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .logo{font-weight:800;font-size:19px;margin-right:auto;text-decoration:none;color:var(--ink)}
+nav .logo b{color:var(--gold)}
+nav a{color:var(--mute);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--ink)}
+nav button{background:none;border:1px solid #2a3154;color:var(--ink);border-radius:8px;padding:4px 10px;cursor:pointer;font:inherit;font-size:14px}
+header{position:relative;min-height:92vh;display:grid;place-items:center;text-align:center;overflow:hidden;padding:60px 24px}
+header canvas{position:absolute;inset:0;width:100%;height:100%}
+header .in{position:relative;max-width:1000px}
+.kick{font:600 14px ui-monospace,monospace;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+h1{font-size:clamp(44px,8vw,104px);line-height:1;margin:18px 0;letter-spacing:-.03em}
+h1 b{color:var(--gold)}
+.lead{font-size:clamp(19px,2.2vw,25px);color:#c9cde4;max-width:780px;margin:0 auto 34px}
+.num{font:800 clamp(30px,5vw,64px) ui-monospace,monospace;color:var(--gold);text-shadow:0 0 40px rgba(246,196,83,.35);margin:10px 0 6px}
+.num sup{font-size:.5em}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-block;padding:13px 22px;border-radius:12px;text-decoration:none;font-weight:700;border:1px solid #2a3154;color:var(--ink);background:#10142a}
+.btn.p{background:var(--gold);color:#1a1300;border-color:var(--gold)}
+main{max-width:1080px;margin:0 auto;padding:0 24px 80px}
+section{padding:70px 0 10px;border-top:1px solid var(--line)}
+h2{font-size:clamp(30px,4vw,44px);line-height:1.1;margin:10px 0 22px;letter-spacing:-.02em}
+h2 em{font-style:normal;color:var(--gold)}
+p{color:#c9cde4}
+.shot{width:100%;border-radius:16px;border:1px solid var(--line);display:block;margin:26px 0 8px}
+.cap{color:var(--mute);font-size:14px;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:26px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.card h3{margin:0 0 6px;font-size:19px}
+.card p{margin:0;font-size:16px}
+.card .n{font:800 34px ui-monospace,monospace;color:var(--gold)}
+pre{background:#080a13;border:1px solid var(--line);border-radius:14px;padding:18px 20px;overflow:auto;font-size:14.5px;line-height:1.55;color:#d6daf0}
+pre .g{color:var(--gold);font-weight:700}
+pre .d{color:#6f7596}
+table{width:100%;border-collapse:collapse;font-size:16px;margin:20px 0}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td b{color:var(--gold)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font:600 15px ui-monospace,monospace;margin:22px 0}
+.flow span{border:1px solid #2a3154;border-radius:10px;padding:9px 14px;background:#0e1222}
+.flow i{color:var(--gold);font-style:normal}
+.video{position:relative;padding-top:56.25%;border-radius:16px;overflow:hidden;border:1px solid var(--line);margin:24px 0}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+footer{text-align:center;color:var(--mute);font-size:14px;padding:40px 20px 60px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="#">count<b>less</b></a>
+  <a href="#galaxy"><span lang="en">Galaxy</span><span lang="es">Galaxia</span></a>
+  <a href="#how"><span lang="en">How</span><span lang="es">Cómo</span></a>
+  <a href="#proof"><span lang="en">Validation</span><span lang="es">Validación</span></a>
+  <a href="#video">Video</a>
+  <a href="https://github.com/juaquicar/countless">GitHub</a>
+  <button id="lang">ES</button>
+</nav>
+
+<header>
+  <canvas id="sky"></canvas>
+  <div class="in">
+    <div class="kick">Rust · WebAssembly · #SAT · d-DNNF · UVL</div>
+    <h1 lang="en">How many ways can<br>software be <b>configured</b>?</h1>
+    <h1 lang="es">¿De cuántas formas se<br>puede <b>configurar</b> un software?</h1>
+    <p class="lead" lang="en">A real automotive product line has 18,616 options. Its number of valid configurations has 1,535 digits. <b>countless</b> computes it exactly, in about a second, in your browser.</p>
+    <p class="lead" lang="es">Una línea real de productos de automoción tiene 18.616 opciones. Su número de configuraciones válidas tiene 1.535 cifras. <b>countless</b> lo calcula exactamente, en un segundo, en tu navegador.</p>
+    <div class="num">1.651 × 10<sup>1534</sup></div>
+    <div class="cta">
+      <a class="btn p" href="app/"><span lang="en">▶ Open the app</span><span lang="es">▶ Abrir la app</span></a>
+      <a class="btn" href="https://github.com/juaquicar/countless">★ GitHub</a>
+      <a class="btn" href="#video"><span lang="en">Watch the film</span><span lang="es">Ver el vídeo</span></a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="kick" lang="en">The problem</div><div class="kick" lang="es">El problema</div>
+  <h2 lang="en">Software is a <em>product line</em></h2>
+  <h2 lang="es">El software es una <em>línea de productos</em></h2>
+  <p lang="en">Linux, BusyBox, a car's electronics, a router's firmware, the training framework of a large language model: each is not one program but a family of them, picked by switching options on and off. The options obey rules — <i>this requires that, that excludes the other</i> — and engineers write those rules down as a <b>feature model</b>, increasingly in UVL, the Universal Variability Language.</p>
+  <p lang="es">Linux, BusyBox, la electrónica de un coche, el firmware de un router, el framework con el que se entrena un gran modelo de lenguaje: ninguno es un programa, sino una familia de programas que se elige activando y desactivando opciones. Esas opciones obedecen reglas —<i>esto exige aquello, aquello excluye lo otro</i>— y los ingenieros las escriben como un <b>modelo de características</b>, cada vez más en UVL, el lenguaje universal de variabilidad.</p>
+  <p lang="en">How many valid products does a model allow? How much does each decision cut? Which options are forced, which are impossible? How do you test a uniform sample of them? Every one of those questions starts with <b>counting</b> — and counting is #P-complete.</p>
+  <p lang="es">¿Cuántos productos válidos admite un modelo? ¿Cuánto recorta cada decisión? ¿Qué opciones quedan forzadas y cuáles son imposibles? ¿Cómo pruebas una muestra uniforme? Todas esas preguntas empiezan por <b>contar</b>, y contar es #P-completo.</p>
+  <div class="grid">
+    <div class="card"><div class="n">10<sup>1534</sup></div><p lang="en">configurations of an 18,616-feature automotive model, in 0.3 s</p><p lang="es">configuraciones de un modelo de automoción de 18.616 opciones, en 0,3 s</p></div>
+    <div class="card"><div class="n">~2000×</div><p lang="en">faster than flamapy on the neural-network architecture model</p><p lang="es">más rápido que flamapy en el modelo de arquitecturas de redes neuronales</p></div>
+    <div class="card"><div class="n">250 KB</div><p lang="en">of WebAssembly. No server: your models never leave your machine</p><p lang="es">de WebAssembly. Sin servidor: tus modelos no salen de tu máquina</p></div>
+    <div class="card"><div class="n">1,446</div><p lang="en">real models where countless gives exactly the published count magnitude</p><p lang="es">modelos reales donde countless da exactamente la magnitud publicada</p></div>
+  </div>
+</section>
+
+<section id="galaxy">
+  <div class="kick" lang="en">The app</div><div class="kick" lang="es">La app</div>
+  <h2 lang="en">The configuration space, <em>as a galaxy</em></h2>
+  <h2 lang="es">El espacio de configuraciones, <em>como una galaxia</em></h2>
+  <p lang="en">Every star is one valid configuration, drawn uniformly at random — each of the 3.6 × 10<sup>141</sup> configurations of BusyBox had exactly the same chance. The arms are the on/off combinations of the three features that split the space most evenly; the distance from the core is the size of the product.</p>
+  <p lang="es">Cada estrella es una configuración válida, elegida al azar de forma uniforme: cada una de las 3,6 × 10<sup>141</sup> configuraciones de BusyBox tenía exactamente la misma probabilidad. Los brazos son las combinaciones de las tres opciones que mejor parten el espacio por la mitad; la distancia al centro, el tamaño del producto.</p>
+  <img class="shot" src="img/hero.jpg" alt="BusyBox configuration space as a spiral galaxy">
+  <p lang="en">Pick an option and the universe collapses. Arms go dark, the counter divides by exactly the right amount, options that just became mandatory light up in gold and those that became impossible are struck out. Every decision drops you into a smaller universe.</p>
+  <p lang="es">Elige una opción y el universo colapsa. Los brazos se apagan, el contador divide exactamente por lo que toca, lo que pasa a ser obligatorio se ilumina en dorado y lo imposible se tacha. Cada decisión te mete en un universo más pequeño.</p>
+  <img class="shot" src="img/collapse.jpg" alt="The galaxy after three decisions">
+  <img class="shot" src="img/digits.jpg" alt="All 1535 digits">
+  <p class="cap" lang="en">Not an estimate: every digit.</p><p class="cap" lang="es">No es una estimación: todas las cifras.</p>
+  <img class="shot" src="img/neural.jpg" alt="Neural network architectures model">
+  <p class="cap" lang="en">2.8 × 10<sup>630</sup> convolutional neural-network architectures, and one of them drawn uniformly at random.</p><p class="cap" lang="es">2,8 × 10<sup>630</sup> arquitecturas de redes neuronales convolucionales, y una de ellas elegida al azar de forma uniforme.</p>
+</section>
+
+<section id="how">
+  <div class="kick" lang="en">Knowledge compilation</div><div class="kick" lang="es">Compilación de conocimiento</div>
+  <h2 lang="en">Don't count them. <em>Compile</em> them.</h2>
+  <h2 lang="es">No las cuentes. <em>Compílalas</em>.</h2>
+  <div class="flow"><span>model.uvl</span><i>→</i><span>feature tree + constraints</span><i>→</i><span>CNF</span><i>→</i><span>d-DNNF</span><i>→</i><span>count · condition · analyse · sample</span></div>
+  <div class="grid">
+    <div class="card"><h3>1 · UVL</h3><p lang="en">A parser for the Boolean part of UVL — groups, cardinalities, cross-tree constraints — and for DIMACS.</p><p lang="es">Parser de la parte booleana de UVL —grupos, cardinalidades, restricciones— y de DIMACS.</p></div>
+    <div class="card"><h3>2 · CNF</h3><p lang="en">Every auxiliary variable is defined by an equivalence, so the CNF has exactly as many models as there are configurations.</p><p lang="es">Cada variable auxiliar se define por equivalencia: la CNF tiene exactamente tantos modelos como configuraciones.</p></div>
+    <div class="card"><h3>3 · d-DNNF</h3><p lang="en">Exhaustive DPLL with watched literals, dynamic decomposition into independent components, component caching and a min-degree elimination order. The search trace is the circuit.</p><p lang="es">DPLL exhaustivo con literales vigilados, descomposición dinámica en componentes independientes, caché de componentes y orden de eliminación de grado mínimo. La traza de la búsqueda es el circuito.</p></div>
+    <div class="card"><h3>4 · Queries</h3><p lang="en">Count: one pass up. Every feature's count: one pass down (the circuit's derivatives). Uniform sampling: walk down by weight.</p><p lang="es">Contar: una pasada hacia arriba. El conteo de cada opción: una hacia abajo (las derivadas del circuito). Muestreo uniforme: descender por pesos.</p></div>
+  </div>
+<pre><span class="d">$</span> countless count examples/automotive02.uvl
+
+  <span class="g">1.651 × 10^1534</span>
+  <span class="d">valid configurations (1535 digits)</span>
+
+  18616 features · 163355 clauses · circuit of 18573 nodes / 39041 edges · 320 ms
+  <span class="d">that is 10^1454 times the number of atoms in the observable universe</span>
+
+<span class="d">$</span> countless count examples/car.uvl +Electric -"Tow bar"
+  <span class="g">48</span>
+<span class="d">$</span> countless sample examples/car.uvl -n 3
+Diesel FM DAB Tow bar Red Green
+Electric Bluetooth Blue
+Electric FM DAB Green</pre>
+</section>
+
+<section id="proof">
+  <div class="kick" lang="en">Is it right?</div><div class="kick" lang="es">¿Es correcto?</div>
+  <h2 lang="en">Checked against <em>brute force</em>, the <em>benchmark</em> and <em>flamapy</em></h2>
+  <h2 lang="es">Comprobado contra <em>fuerza bruta</em>, el <em>benchmark</em> y <em>flamapy</em></h2>
+  <p lang="en"><b>Brute force:</b> 3,000 random formulas with random assumptions; the count and every per-variable count must equal exhaustive enumeration. <b>The SoftVarE feature-model benchmark:</b> of 1,998 real models run, 1,446 give exactly the published order of magnitude; the 446 that differ are all CVE models with inconsistent published statistics; 82 hit a 120 s limit and 6 (Linux-sized) exceed the circuit budget. <b>flamapy</b>, the reference tool from the University of Seville: identical counts, digit for digit, on every model both could finish — and on the benchmark entries whose published statistics disagree with countless, flamapy agrees with countless.</p>
+  <p lang="es"><b>Fuerza bruta:</b> 3.000 fórmulas aleatorias con suposiciones aleatorias; el conteo y cada conteo por variable deben coincidir con la enumeración exhaustiva. <b>El benchmark de SoftVarE:</b> de 1.998 modelos reales ejecutados, 1.446 dan exactamente el orden de magnitud publicado; los 446 que difieren son todos modelos CVE con estadísticas publicadas incoherentes; 82 superan el límite de 120 s y 6 (del tamaño de Linux) superan el presupuesto del circuito. <b>flamapy</b>, la herramienta de referencia de la Universidad de Sevilla: conteos idénticos, cifra a cifra, en todos los modelos que ambos terminan; y en las entradas del benchmark cuyas estadísticas publicadas discrepan, flamapy da la razón a countless.</p>
+  <table>
+    <tr><th>model</th><th>features</th><th>configurations</th><th>countless</th><th>flamapy</th></tr>
+    <tr><td>Neural-network architectures</td><td>6,867</td><td>2.8 × 10<sup>630</sup></td><td><b>0.08 s</b></td><td>166 s</td></tr>
+    <tr><td>E-agribusiness</td><td>2,238</td><td>~10<sup>558</sup></td><td><b>0.06 s</b></td><td>2.3 s</td></tr>
+    <tr><td>BusyBox 2010</td><td>631</td><td>3.6 × 10<sup>141</sup></td><td><b>0.02 s</b></td><td>&gt; 300 s</td></tr>
+    <tr><td>eCos (aeb board)</td><td>1,226</td><td>~10<sup>121</sup></td><td><b>1.0 s</b></td><td>&gt; 300 s</td></tr>
+    <tr><td>ERP system</td><td>1,920</td><td>~10<sup>397</sup></td><td><b>3.1 s</b></td><td>&gt; 300 s</td></tr>
+    <tr><td>FreeBSD 8.0.0</td><td>1,397</td><td>~10<sup>313</sup></td><td><b>51 s</b></td><td>&gt; 300 s</td></tr>
+    <tr><td>Automotive #2</td><td>18,616</td><td>1.7 × 10<sup>1534</sup></td><td><b>0.3 s</b></td><td>—</td></tr>
+  </table>
+  <p class="cap" lang="en">One laptop core; flamapy 2.9 with its default backend. Reproduce with <code>tools/flamapy_compare.py</code> and <code>tools/validate.py</code>.</p>
+  <p class="cap" lang="es">Un núcleo de portátil; flamapy 2.9 con su backend por defecto. Reprodúcelo con <code>tools/flamapy_compare.py</code> y <code>tools/validate.py</code>.</p>
+</section>
+
+<section>
+  <div class="kick">Megatron-LM</div>
+  <h2 lang="en">The configuration space of <em>training an LLM</em></h2>
+  <h2 lang="es">El espacio de configuración de <em>entrenar un LLM</em></h2>
+  <p lang="en">José A. Galindo (University of Seville) modelled NVIDIA's Megatron-LM training framework in UVL: <a href="https://github.com/jagalindo/megatron-lm-uvl">jagalindo/megatron-lm-uvl</a>. The app fetches it live from GitHub. Its Boolean part alone admits <b>1.8 × 10<sup>224</sup></b> configurations; 556 of its 901 constraints are arithmetic over typed parameters, which countless reports and leaves out.</p>
+  <p lang="es">José A. Galindo (Universidad de Sevilla) modeló en UVL el framework de entrenamiento Megatron-LM de NVIDIA: <a href="https://github.com/jagalindo/megatron-lm-uvl">jagalindo/megatron-lm-uvl</a>. La app lo descarga en vivo de GitHub. Solo su parte booleana admite <b>1,8 × 10<sup>224</sup></b> configuraciones; 556 de sus 901 restricciones son aritméticas sobre parámetros con tipo, y countless las indica y las deja fuera.</p>
+</section>
+
+<section id="video">
+  <div class="kick">Film</div>
+  <h2 lang="en">Two and a half minutes</h2>
+  <h2 lang="es">Dos minutos y medio</h2>
+  <div class="video" lang="es"><iframe src="https://www.youtube-nocookie.com/embed/YT_ES" title="countless (ES)" allowfullscreen></iframe></div>
+  <div class="video" lang="en"><iframe src="https://www.youtube-nocookie.com/embed/YT_EN" title="countless (EN)" allowfullscreen></iframe></div>
+</section>
+
+<section>
+  <div class="kick" lang="en">Use it</div><div class="kick" lang="es">Úsalo</div>
+  <h2 lang="en">Browser, terminal or library</h2>
+  <h2 lang="es">Navegador, terminal o librería</h2>
+<pre>cargo install --git https://github.com/juaquicar/countless
+countless count   model.uvl                       <span class="d"># exact count</span>
+countless analyze model.uvl                       <span class="d"># core, dead, share of each feature</span>
+countless sample  model.uvl -n 100 --seed 7       <span class="d"># uniform random configurations</span>
+countless digits  model.uvl                       <span class="d"># every digit</span></pre>
+  <div class="cta"><a class="btn p" href="app/"><span lang="en">▶ Open the app</span><span lang="es">▶ Abrir la app</span></a><a class="btn" href="https://github.com/juaquicar/countless">★ GitHub</a></div>
+</section>
+</main>
+<footer>
+  countless · AGPL-3.0 · Juanma Quijada · <span lang="en">example models from the SoftVarE feature-model benchmark (MIT)</span><span lang="es">modelos de ejemplo del benchmark de SoftVarE (MIT)</span>
+</footer>
+<script>
+const root = document.documentElement, b = document.getElementById('lang');
+function setLang(l) { root.dataset.lang = l; root.lang = l; b.textContent = l === 'en' ? 'ES' : 'EN'; localStorage.setItem('lang', l); }
+setLang(localStorage.getItem('lang') || (navigator.language || '').startsWith('es') ? (localStorage.getItem('lang') || 'es') : 'en');
+b.onclick = () => setLang(root.dataset.lang === 'en' ? 'es' : 'en');
+// header galaxy
+const cv = document.getElementById('sky'), c = cv.getContext('2d');
+let stars = [];
+function init() {
+  cv.width = cv.clientWidth * devicePixelRatio; cv.height = cv.clientHeight * devicePixelRatio;
+  let s = 11; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const g = () => Math.sqrt(-2 * Math.log(r() || 1e-9)) * Math.cos(6.283 * r());
+  stars = [];
+  for (let i = 0; i < 3200; i++) { const arm = Math.floor(r() * 8), rr = 0.1 + 0.9 * r(); stars.push({ arm, rr, sp: 0.16 * g(), tw: r() * 6.28, sz: 0.6 + r() * 1.5, col: ['#a77bff', '#6aa8ff', '#bee6ff', '#ffdf8e'][Math.min(3, Math.floor(rr * 4))] }); }
+}
+function draw(t) {
+  const W = cv.width, H = cv.height, R = Math.min(W * 0.48, H * 0.75);
+  c.fillStyle = '#05060b'; c.fillRect(0, 0, W, H);
+  c.globalCompositeOperation = 'lighter';
+  const rot = t / 60000;
+  for (const st of stars) {
+    const th = st.arm / 8 * 6.283 + 2.7 * st.rr + st.sp + rot;
+    const x = W / 2 + R * st.rr * Math.cos(th), y = H / 2 + R * 0.55 * st.rr * Math.sin(th);
+    c.globalAlpha = 0.18 + 0.2 * (0.5 + 0.5 * Math.sin(t / 900 + st.tw));
+    c.fillStyle = st.col; c.beginPath(); c.arc(x, y, st.sz * devicePixelRatio, 0, 6.283); c.fill();
+  }
+  c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+  requestAnimationFrame(draw);
+}
+addEventListener('resize', init); init(); requestAnimationFrame(draw);
+</script>
+</body>
+</html>

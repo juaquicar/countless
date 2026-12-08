@@ -1,0 +1,15 @@
+[package]
+name = "countless"
+description = "Count every valid configuration of a feature model, exactly"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "countless"
+path = "src/main.rs"
+
+[dependencies]
+countless-core = { path = "../core" }

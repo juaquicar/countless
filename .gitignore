@@ -1,0 +1,8 @@
+/target
+/tools/video/node_modules
+/tools/video/build_*
+/tools/video/frames_*
+/tools/video/voices/*.onnx
+/out
+/tools/video/frames
+/tools/video/*.log
