@@ -1,0 +1,120 @@
+{
+ "printer.uvl": {
+  "countless": {
+   "build": 0.001614782027900219,
+   "all_probs": 0.00024086330085992813,
+   "partial_counts": 0.00044104550033807755
+  },
+  "bdd": {
+   "build": 0.027335619553923607,
+   "all_probs": 0.0022206204012036324,
+   "partial_counts": 0.02478937618434429
+  },
+  "dnnf": {
+   "build": 0.0011508464813232422,
+   "one_query": 0.14883910212665796
+  }
+ },
+ "Pett2023-2016-03-26_23-33-28.uvl": {
+  "countless": {
+   "build": 0.03524161782115698,
+   "all_probs": 0.00037499237805604935,
+   "partial_counts": 0.0010381648316979408
+  },
+  "bdd": {
+   "build": 27.592207071371377,
+   "all_probs": 0.6303139049559832,
+   "partial_counts": 7.4168660547584295
+  },
+  "dnnf": {
+   "build": 0.04681311082094908,
+   "one_query": 0.19429415185004473
+  }
+ },
+ "Pereira2016.uvl": {
+  "countless": {
+   "build": 0.03348769713193178,
+   "all_probs": 0.006848289631307125,
+   "partial_counts": 0.022121557965874672
+  },
+  "bdd": {
+   "build": 1.7760779578238726,
+   "all_probs": 0.12016007769852877,
+   "partial_counts": 1.8933733589947224
+  },
+  "dnnf": {
+   "build": 0.006615191698074341,
+   "one_query": 1.3553492426872253
+  }
+ },
+ "cnn-architecture.uvl": {
+  "countless": {
+   "build": 0.9544454133138061,
+   "all_probs": 0.021496194414794445,
+   "partial_counts": 0.029368816874921322
+  },
+  "bdd": {
+   "build": 196.7297515841201,
+   "all_probs": 1.1035231528803706,
+   "partial_counts": 13.08023670129478
+  },
+  "dnnf": {
+   "build": 0.1296990578994155,
+   "one_query": 1.4694938017055392
+  }
+ },
+ "busybox.uvl": {
+  "countless": {
+   "build": 0.019130726344883442,
+   "all_probs": 0.0008438769727945328,
+   "partial_counts": 0.001407352276146412
+  },
+  "bdd": {
+   "timeout": true
+  },
+  "dnnf": {
+   "build": 0.0213985713198781,
+   "one_query": 0.1650397190824151
+  }
+ },
+ "ecos-aeb.uvl": {
+  "countless": {
+   "build": 0.8670604033395648,
+   "all_probs": 0.01978482585400343,
+   "partial_counts": 0.19907137379050255
+  },
+  "bdd": {
+   "timeout": true
+  },
+  "dnnf": {
+   "build": 0.07079197932034731
+  }
+ },
+ "automotive02.uvl": {
+  "countless": {
+   "build": 1.9994677305221558,
+   "all_probs": 0.05484593007713556,
+   "partial_counts": 0.07708166632801294
+  },
+  "bdd": {
+   "timeout": true
+  },
+  "dnnf": {
+   "build": 0.7667268207296729
+  }
+ },
+ "megatron_lm.uvl": {
+  "countless": {
+   "build": 16.250135047361255,
+   "all_probs": 0.43263538740575314,
+   "partial_counts": 4.41609760094434
+  },
+  "bdd": {
+   "timeout": true
+  },
+  "dnnf": {
+   "build": 0.035561625845730305,
+   "one_query": 17.011255310848355
+  }
+ }
+}

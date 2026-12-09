@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>flamapy-countless frente a todos los plugins de flamapy</title><meta name="claude:search" content="Informe comparativo de los siete backends de análisis de feature models de flamapy (countless, bdd, sat, z3, sdd, d4 y sharpsat) sobre 12 modelos reales. Tablas de cobertura y tiempos, verificación de resultados, calidad del muestreo y un escenario de configurador interactivo. Benchmark, comparativa de rendimiento, model counting."><style>
+.viz-root{color-scheme:light;--surface-1:#ffffff;--surface-2:#f6f6f4;--border:#e3e3df;
+--text-primary:#191919;--text-secondary:#666666;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;
+--good:#0aac23;--good-bg:#e6f6e9;--warning:#fbb315;--warn-bg:#fff5dc;--serious:#f18a59;
+--critical:#dc3c3d;--crit-bg:#fdeaea;--muted-bg:#f0f0ee;--accent:#257de0}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+--surface-1:#191919;--surface-2:#222222;--border:#383838;--text-primary:#efefef;--text-secondary:#9c9c9c;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good-bg:#173a1d;--warn-bg:#3b3112;--crit-bg:#3d1b1b;
+--muted-bg:#2a2a2a;--accent:#338ced}}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+--surface-1:#191919;--surface-2:#222222;--border:#383838;--text-primary:#efefef;--text-secondary:#9c9c9c;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--good-bg:#173a1d;--warn-bg:#3b3112;--crit-bg:#3d1b1b;
+--muted-bg:#2a2a2a;--accent:#338ced}
+*{box-sizing:border-box;min-width:0}
+body{margin:0}
+.viz-root{background:var(--surface-1);color:var(--text-primary);
+font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:48px 28px 80px}
+h1{font-size:34px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:56px 0 6px;letter-spacing:-.01em}
+h3{font-size:16px;margin:28px 0 8px}
+.lede{font-size:17px;color:var(--text-secondary);max-width:820px;margin:0}
+.sub{color:var(--text-secondary);max-width:860px;margin:0 0 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:30px 0 8px}
+.tile{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:16px 18px}
+.tile .n{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tile .t{color:var(--text-secondary);font-size:13.5px;margin-top:4px}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--text-secondary);font-size:12.5px;position:sticky;top:0;background:var(--surface-1)}
+td.num,th.num{text-align:right}
+.scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px}
+.scroll table th:first-child,.scroll table td:first-child{padding-left:14px}
+.cell{display:flex;flex-direction:column;gap:1px;min-width:92px;border-radius:7px;padding:5px 8px}
+.cell .st{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:5px}
+.cell .tm{font-size:12px;color:var(--text-secondary)}
+.ok{background:var(--good-bg)} .ok .st{color:var(--text-primary)}
+.timeout{background:var(--warn-bg)} .error,.wrong{background:var(--crit-bg)} .na{background:var(--muted-bg)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.ok .dot{background:var(--good)} .timeout .dot{background:var(--warning)}
+.error .dot,.wrong .dot{background:var(--critical)} .na .dot{background:var(--text-secondary)}
+.model b{display:block} .model span{color:var(--text-secondary);font-size:12px}
+.col-us{box-shadow:inset 3px 0 0 var(--accent)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.card{border:1px solid var(--border);border-radius:12px;padding:16px 18px;background:var(--surface-1)}
+.card h4{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--text-secondary);font-size:14px}
+.card .tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:999px;padding:2px 9px;margin-bottom:8px}
+.tag.win{background:var(--good-bg)} .tag.bug{background:var(--crit-bg)} .tag.lose{background:var(--warn-bg)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);margin:10px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.chart{border:1px solid var(--border);border-radius:12px;padding:16px 16px 8px}
+svg text{fill:var(--text-secondary);font-size:11.5px}
+svg .lbl{fill:var(--text-primary);font-size:11.5px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;background:var(--muted-bg);padding:1px 5px;border-radius:4px}
+.note{font-size:13px;color:var(--text-secondary)}
+ul.tight{margin:6px 0 0;padding-left:20px} ul.tight li{margin:3px 0}
+.foot{margin-top:56px;color:var(--text-secondary);font-size:12.5px;border-top:1px solid var(--border);padding-top:16px}
+</style></head><body><div class="viz-root"><div class="wrap">
+<h1>flamapy-countless frente a todos los backends de flamapy</h1>
+<p class="lede">Los siete backends de análisis de flamapy 2.9 (countless, bdd, sat, z3, sdd, dnnf/d4 y sharpsat), ejecutados con las mismas operaciones de la fachada sobre 12 modelos reales. Medido el 9 de diciembre de 2026, con un límite de 300 s por (modelo, backend).</p>
+<div class="tiles">
+<div class="tile"><div class="n">11 / 11</div><div class="t">modelos legibles en los que countless completa sus 5 operaciones; el siguiente exacto que cuenta (bdd) completa 5</div></div>
+<div class="tile"><div class="n">11 / 11</div><div class="t">modelos en los que countless es el que antes da el número exacto de configuraciones (compilación incluida), frente a bdd, sdd y d4</div></div>
+<div class="tile"><div class="n">2</div><div class="t">conteos incorrectos devueltos sin aviso por otro backend (sdd desborda a 2⁶⁴)</div></div>
+<div class="tile"><div class="n">35 % / 1,1 %</div><div class="t">desviación media de la frecuencia de cada feature en el muestreo, sat / countless (BusyBox, 1000 muestras)</div></div>
+<div class="tile"><div class="n">445×</div><div class="t">más rápido que bdd contando con 50 configuraciones parciales (CNN, 6.867 features), sin contar la compilación</div></div>
+</div>
+<h2>Conclusión</h2>
+<p class="sub">countless no es el más rápido en todo. Su ventaja está en las preguntas de conteo y probabilidad, y en dar respuestas exactas en modelos donde los demás no terminan o se equivocan.</p>
+<div class="cards">
+<div class="card"><span class="tag win">Ventaja</span><h4>El conteo exacto más rápido y el que más modelos cubre</h4><p>countless da el número exacto antes que nadie en los 11 modelos legibles, compilación incluida. Frente a d4 (flamapy-dnnf): ERP 5,8 s frente a 57 s y FreeBSD 40 s frente a 84 s; en Megatron-LM casi empatan (17 s frente a 18 s). bdd agota el tiempo a partir de ~600 features, sdd no termina en 9 de 11 y d4 aborta en 2. countless cuenta también Automotive #2 (10<sup>1534</sup> configuraciones).</p></div>
+<div class="card"><span class="tag win">Ventaja</span><h4>Muestreo realmente uniforme</h4><p>countless y bdd producen muestras con las frecuencias de cada feature esperadas. sat no es uniforme: hay features que salen siempre o nunca. sharpsat (UniGen) es casi uniforme pero tarda 265 s en printer y no termina en los modelos grandes. Solo countless da muestreo uniforme en todos.</p></div>
+<div class="card"><span class="tag win">Ventaja</span><h4>Hecho para un configurador</h4><p>Compila una vez y después responde cada consulta en milisegundos: probabilidad de todas las features en una pasada y conteos con configuración parcial. En Megatron-LM, 50 conteos parciales tardan 4,4 s en total; con flamapy-dnnf cada consulta cuesta 17 s, porque vuelve a ejecutar d4, y además no admite configuraciones parciales.</p></div>
+<div class="card"><span class="tag bug">Hallazgo</span><h4>Bugs encontrados en otros plugins</h4><p>flamapy-sdd desborda a 2⁶⁴ y devuelve un conteo incorrecto sin avisar. flamapy-dnnf genera CNF con literales duplicados y tautologías que hacen abortar a d4; al limpiarlas, d4 da el mismo conteo que countless.</p></div>
+<div class="card"><span class="tag win">Ventaja</span><h4>Instalación con un pip</h4><p>Wheel nativo para Linux, macOS y Windows (x86_64 y ARM). Para usar flamapy-dnnf hubo que compilar GMP y d4 a mano y parchear el código de d4 para que enlace con un GCC actual.</p></div>
+<div class="card"><span class="tag lose">Límite</span><h4>Donde no aporta</h4><p>Para core, dead y false-optional, sat (pysat) es igual o más rápido y no necesita compilar nada (FreeBSD: 1,8 s frente a 40 s; Megatron-LM: 0,06 s frente a 17 s). Por eso el modo <code>auto</code> de countless deja esas operaciones a pysat. countless solo compensa si además se va a contar o muestrear sobre el mismo modelo.</p></div>
+</div>
+<h2>1 · Quién termina qué</h2>
+<p class="sub">Cada celda indica si el backend completa todas sus operaciones dentro del límite de 300 s (construcción del modelo + consultas) y el tiempo total. Las operaciones que hace cada backend aparecen bajo su nombre. Los modelos están ordenados por número de features.</p>
+<div class="legend"><span><i class="dot" style="background:var(--good)"></i>Completa</span><span><i class="dot" style="background:var(--warning)"></i>Agota los 300 s</span><span><i class="dot" style="background:var(--critical)"></i>Error o resultado incorrecto</span><span><i class="dot" style="background:var(--text-secondary)"></i>No aplica</span></div>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num">Features</th>
+<th class=col-us>countless<br><span style="font-weight:400">conteo, core, dead, false-opt, muestreo</span></th>
+<th>bdd<br><span style="font-weight:400">conteo, core, dead, false-opt, muestreo</span></th>
+<th>sat (pysat)<br><span style="font-weight:400">core, dead, false-opt</span></th>
+<th>z3<br><span style="font-weight:400">core, dead, false-opt</span></th>
+<th>sdd<br><span style="font-weight:400">conteo, core, dead</span></th>
+<th>dnnf (d4)<br><span style="font-weight:400">conteo</span></th>
+<th>sharpsat<br><span style="font-weight:400">conteo, muestreo</span></th>
+</tr></thead><tbody>
+<tr><td class="model"><b>car</b><span>ejemplo</span></td><td class="num">13</td>
+<td class="col-us"><div class="cell ok" title="countless · car · build 0,4 ms · conteo 0,2 ms · core 0,2 ms · dead 0,1 ms · false-opt 0,1 ms · muestreo 1,3 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">2,3 ms</span></div></td>
+<td><div class="cell ok" title="bdd · car · build 0,01 s · conteo 0,3 ms · core 0,1 ms · dead 0,1 ms · false-opt 0,3 ms · muestreo 1,7 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,01 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · car · build 0,4 ms · core 0,3 ms · dead 0,1 ms · false-opt 0,2 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,0 ms</span></div></td>
+<td><div class="cell ok" title="z3 · car · build 0,01 s · core 1,8 ms · dead 1,0 ms · false-opt 1,3 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,02 s</span></div></td>
+<td><div class="cell ok" title="sdd · car · build 0,6 ms · conteo 3,6 ms · core 0,3 ms · dead 0,2 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">4,7 ms</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · car · build 0,6 ms · conteo 0,15 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,15 s</span></div></td>
+<td><div class="cell wrong" title="sharpsat · car · build 0,2 ms · conteo 3,4 ms · muestreo 4,0 ms"><span class="st"><i class="dot"></i>Incompleto</span><span class="tm">muestreo: 80 de 100 muestras</span></div></td>
+</tr>
+<tr><td class="model"><b>printer</b><span>ejemplo</span></td><td class="num">172</td>
+<td class="col-us"><div class="cell ok" title="countless · printer · build 1,6 ms · conteo 0,4 ms · core 0,2 ms · dead 0,3 ms · false-opt 0,4 ms · muestreo 2,9 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">5,7 ms</span></div></td>
+<td><div class="cell ok" title="bdd · printer · build 0,03 s · conteo 1,0 ms · core 0,6 ms · dead 0,6 ms · false-opt 1,9 ms · muestreo 0,02 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,05 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · printer · build 0,8 ms · core 1,6 ms · dead 1,3 ms · false-opt 0,9 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">4,5 ms</span></div></td>
+<td><div class="cell ok" title="z3 · printer · build 0,02 s · core 5,3 ms · dead 4,4 ms · false-opt 0,01 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,05 s</span></div></td>
+<td><div class="cell wrong" title="sdd · printer · build 6,7 ms · conteo 0,5 ms · core 3,8 ms · dead 5,1 ms"><span class="st"><i class="dot"></i>Incorrecto</span><span class="tm">conteo</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · printer · build 1,1 ms · conteo 0,15 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,15 s</span></div></td>
+<td><div class="cell ok" title="sharpsat · printer · build 0,5 ms · conteo 0,08 s · muestreo 3,18 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">3,26 s</span></div></td>
+</tr>
+<tr><td class="model"><b>uClibc</b><span>Pett 2023</span></td><td class="num">236</td>
+<td class="col-us"><div class="cell ok" title="countless · uClibc · build 0,03 s · conteo 0,02 s · core 0,4 ms · dead 0,3 ms · false-opt 3,3 ms · muestreo 4,9 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,06 s</span></div></td>
+<td><div class="cell ok" title="bdd · uClibc · build 21 s · conteo 0,24 s · core 0,21 s · dead 0,25 s · false-opt 0,69 s · muestreo 0,49 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">23 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · uClibc · build 0,04 s · core 0,02 s · dead 2,5 ms · false-opt 4,3 ms"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,07 s</span></div></td>
+<td><div class="cell ok" title="z3 · uClibc · build 0,14 s · core 0,04 s · dead 0,02 s · false-opt 0,06 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,26 s</span></div></td>
+<td><div class="cell timeout" title="sdd · uClibc"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · uClibc · build 0,05 s · conteo 0,19 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,23 s</span></div></td>
+<td><div class="cell ok" title="sharpsat · uClibc · build 0,04 s · conteo 15 s · muestreo 228 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">243 s</span></div></td>
+</tr>
+<tr><td class="model"><b>BusyBox</b><span>Pett 2021</span></td><td class="num">631</td>
+<td class="col-us"><div class="cell ok" title="countless · BusyBox · build 0,02 s · conteo 8,6 ms · core 0,9 ms · dead 0,8 ms · false-opt 0,02 s · muestreo 0,01 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,06 s</span></div></td>
+<td><div class="cell timeout" title="bdd · BusyBox"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · BusyBox · build 0,02 s · core 0,01 s · dead 1,3 ms · false-opt 0,02 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,06 s</span></div></td>
+<td><div class="cell ok" title="z3 · BusyBox · build 0,08 s · core 0,03 s · dead 0,02 s · false-opt 0,18 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,31 s</span></div></td>
+<td><div class="cell timeout" title="sdd · BusyBox"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · BusyBox · build 0,02 s · conteo 0,17 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,19 s</span></div></td>
+<td><div class="cell timeout" title="sharpsat · BusyBox · build 0,02 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>eCos aeb</b><span>Knüppel 2017</span></td><td class="num">1226</td>
+<td class="col-us"><div class="cell ok" title="countless · eCos aeb · build 0,88 s · conteo 0,02 s · core 0,02 s · dead 0,02 s · false-opt 0,02 s · muestreo 0,03 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,99 s</span></div></td>
+<td><div class="cell timeout" title="bdd · eCos aeb"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · eCos aeb · build 0,08 s · core 0,02 s · dead 3,8 ms · false-opt 0,01 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,11 s</span></div></td>
+<td><div class="cell ok" title="z3 · eCos aeb · build 0,16 s · core 0,05 s · dead 0,03 s · false-opt 0,23 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,48 s</span></div></td>
+<td><div class="cell timeout" title="sdd · eCos aeb"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell error" title="dnnf (d4) · eCos aeb · build 0,08 s"><span class="st"><i class="dot"></i>Error</span><span class="tm">d4 aborta</span></div></td>
+<td><div class="cell timeout" title="sharpsat · eCos aeb · build 0,08 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>FreeBSD 8.0.0</b><span>Al-Hajjaji 2019</span></td><td class="num">1397</td>
+<td class="col-us"><div class="cell ok" title="countless · FreeBSD 8.0.0 · build 40 s · conteo 0,64 s · core 0,47 s · dead 0,49 s · false-opt 0,58 s · muestreo 0,18 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">42 s</span></div></td>
+<td><div class="cell timeout" title="bdd · FreeBSD 8.0.0"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · FreeBSD 8.0.0 · build 1,28 s · core 0,56 s · dead 0,01 s · false-opt 0,11 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,97 s</span></div></td>
+<td><div class="cell ok" title="z3 · FreeBSD 8.0.0 · build 4,02 s · core 0,85 s · dead 0,29 s · false-opt 3,42 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">8,58 s</span></div></td>
+<td><div class="cell timeout" title="sdd · FreeBSD 8.0.0"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · FreeBSD 8.0.0 · build 1,29 s · conteo 83 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">84 s</span></div></td>
+<td><div class="cell timeout" title="sharpsat · FreeBSD 8.0.0 · build 1,27 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>Megatron-LM</b><span>jagalindo</span></td><td class="num">1464</td>
+<td class="col-us"><div class="cell ok" title="countless · Megatron-LM · build 17 s · conteo 0,12 s · core 0,49 s · dead 0,47 s · false-opt 0,47 s · muestreo 0,22 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">19 s</span></div></td>
+<td><div class="cell timeout" title="bdd · Megatron-LM"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · Megatron-LM · build 0,04 s · core 0,02 s · dead 8,2 ms · false-opt 0,01 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,08 s</span></div></td>
+<td><div class="cell timeout" title="z3 · Megatron-LM · build 1,32 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell timeout" title="sdd · Megatron-LM"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · Megatron-LM · build 0,04 s · conteo 18 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">18 s</span></div></td>
+<td><div class="cell timeout" title="sharpsat · Megatron-LM · build 0,04 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>ERP</b><span>Pereira 2016</span></td><td class="num">1920</td>
+<td class="col-us"><div class="cell ok" title="countless · ERP · build 5,17 s · conteo 0,60 s · core 0,13 s · dead 0,13 s · false-opt 0,14 s · muestreo 0,07 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">6,24 s</span></div></td>
+<td><div class="cell timeout" title="bdd · ERP"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · ERP · build 1,43 s · core 0,62 s · dead 0,02 s · false-opt 0,05 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">2,13 s</span></div></td>
+<td><div class="cell ok" title="z3 · ERP · build 3,74 s · core 1,27 s · dead 0,67 s · false-opt 4,94 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">11 s</span></div></td>
+<td><div class="cell timeout" title="sdd · ERP"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · ERP · build 1,48 s · conteo 56 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">57 s</span></div></td>
+<td><div class="cell timeout" title="sharpsat · ERP · build 1,42 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>e-agribusiness</b><span>Pereira 2016</span></td><td class="num">2238</td>
+<td class="col-us"><div class="cell ok" title="countless · e-agribusiness · build 0,03 s · conteo 2,7 ms · core 5,9 ms · dead 5,4 ms · false-opt 8,6 ms · muestreo 0,03 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,08 s</span></div></td>
+<td><div class="cell ok" title="bdd · e-agribusiness · build 1,62 s · conteo 0,04 s · core 0,05 s · dead 0,03 s · false-opt 0,09 s · muestreo 0,37 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">2,19 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · e-agribusiness · build 4,6 ms · core 4,4 ms · dead 2,0 ms · false-opt 0,03 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,04 s</span></div></td>
+<td><div class="cell ok" title="z3 · e-agribusiness · build 0,08 s · core 0,02 s · dead 0,02 s · false-opt 1,20 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,31 s</span></div></td>
+<td><div class="cell timeout" title="sdd · e-agribusiness"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · e-agribusiness · build 5,9 ms · conteo 1,26 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,26 s</span></div></td>
+<td><div class="cell ok" title="sharpsat · e-agribusiness · build 3,4 ms · conteo 2,77 s · muestreo 4,21 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">6,98 s</span></div></td>
+</tr>
+<tr><td class="model"><b>CNN architectures</b><span>Ghamizi 2019</span></td><td class="num">6867</td>
+<td class="col-us"><div class="cell ok" title="countless · CNN architectures · build 0,57 s · conteo 9,9 ms · core 0,01 s · dead 0,01 s · false-opt 0,02 s · muestreo 0,13 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">0,75 s</span></div></td>
+<td><div class="cell ok" title="bdd · CNN architectures · build 136 s · conteo 0,33 s · core 0,15 s · dead 0,11 s · false-opt 0,52 s · muestreo 6,62 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">143 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · CNN architectures · build 0,09 s · core 0,05 s · dead 0,04 s · false-opt 1,15 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,33 s</span></div></td>
+<td><div class="cell ok" title="z3 · CNN architectures · build 1,01 s · core 0,19 s · dead 0,19 s · false-opt 12 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">14 s</span></div></td>
+<td><div class="cell wrong" title="sdd · CNN architectures · build 0,59 s · conteo 0,06 s · core 1,11 s · dead 0,61 s"><span class="st"><i class="dot"></i>Incorrecto</span><span class="tm">conteo</span></div></td>
+<td><div class="cell ok" title="dnnf (d4) · CNN architectures · build 0,10 s · conteo 1,42 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">1,51 s</span></div></td>
+<td><div class="cell timeout" title="sharpsat · CNN architectures · build 0,08 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>Automotive #2</b><span>Knüppel 2017</span></td><td class="num">18616</td>
+<td class="col-us"><div class="cell ok" title="countless · Automotive #2 · build 2,06 s · conteo 0,04 s · core 0,07 s · dead 0,06 s · false-opt 0,09 s · muestreo 0,44 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">2,75 s</span></div></td>
+<td><div class="cell timeout" title="bdd · Automotive #2"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell ok" title="sat (pysat) · Automotive #2 · build 0,78 s · core 1,81 s · dead 1,82 s · false-opt 0,29 s"><span class="st"><i class="dot"></i>Completa</span><span class="tm">4,69 s</span></div></td>
+<td><div class="cell timeout" title="z3 · Automotive #2 · build 22 s · core 5,30 s · dead 4,60 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">2/3 ops</span></div></td>
+<td><div class="cell timeout" title="sdd · Automotive #2"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+<td><div class="cell error" title="dnnf (d4) · Automotive #2 · build 0,87 s"><span class="st"><i class="dot"></i>Error</span><span class="tm">d4 aborta</span></div></td>
+<td><div class="cell timeout" title="sharpsat · Automotive #2 · build 0,80 s"><span class="st"><i class="dot"></i>Timeout</span><span class="tm">> 300 s</span></div></td>
+</tr>
+<tr><td class="model"><b>Linux</b><span>Pett 2019</span></td><td class="num">—</td>
+<td class="col-us"><div class="cell timeout" title="countless · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="bdd · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="sat (pysat) · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="z3 · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="sdd · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="dnnf (d4) · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+<td><div class="cell timeout" title="sharpsat · Linux"><span class="st"><i class="dot"></i>Sin leer</span><span class="tm">el lector UVL de flamapy no termina</span></div></td>
+</tr>
+</tbody></table></div>
+<p class="note">Pasa el ratón por una celda para ver el desglose por operación. sharpsat es aproximado (ApproxMC/UniGen) y se compara aparte. Linux (Pett 2019) no aparece en las demás tablas: el lector UVL de flamapy no lo lee en 300 s, así que ningún backend llega a empezar.</p>
+<h2>2 · ¿Son correctos los resultados?</h2>
+<p class="sub">Comparo todas las respuestas exactas con las de countless: hay 98 coincidencias y 2 discrepancias. En todas las discrepancias el que falla es el otro backend.</p>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th>Backend</th><th>Operación</th><th class="num">Devuelve</th><th class="num">Valor real</th><th>Por qué</th></tr></thead><tbody>
+<tr><td>printer</td><td>sdd</td><td>conteo</td><td class="num">1,76·10<sup>19</sup></td><td class="num">2,27·10<sup>27</sup></td><td>Es exactamente el valor real módulo 2⁶⁴: desbordamiento de entero de 64 bits sin aviso</td></tr>
+<tr><td>CNN architectures</td><td>sdd</td><td>conteo</td><td class="num">4,95·10<sup>17</sup></td><td class="num">2,81·10<sup>630</sup></td><td></td></tr>
+<tr><td>eCos aeb, Automotive #2</td><td>dnnf (d4)</td><td>conteo</td><td class="num">aborta</td><td class="num">5,07·10^119 (eCos)</td><td>El CNF que genera flamapy-dnnf tiene literales duplicados (142) y cláusulas tautológicas (130); d4 falla con <code>Assertion `0' failed</code> en <code>removeIdxFromOccList</code>. Al limpiar el CNF, d4 da exactamente el mismo número que countless.</td></tr>
+</tbody></table></div>
+<h3>sharpsat (ApproxMC): error relativo del conteo aproximado</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num">ApproxMC</th><th class="num">Exacto (countless)</th><th class="num">Error</th></tr></thead><tbody>
+<tr><td>car</td><td class="num">240</td><td class="num">240</td><td class="num">0,0 %</td></tr>
+<tr><td>printer</td><td class="num">2,01·10<sup>27</sup></td><td class="num">2,27·10<sup>27</sup></td><td class="num">11,7 %</td></tr>
+<tr><td>e-agribusiness</td><td class="num">8,04·10<sup>558</sup></td><td class="num">7,96·10<sup>558</sup></td><td class="num">1,0 %</td></tr>
+<tr><td>uClibc</td><td class="num">9,90·10<sup>27</sup></td><td class="num">1,00·10<sup>28</sup></td><td class="num">1,0 %</td></tr>
+</tbody></table></div>
+<h2>3 · Velocidad por operación</h2>
+<p class="sub">Tiempo para responder una sola pregunta partiendo del feature model: construcción del modelo del backend + consulta. Así se compara de forma justa a quien compila mucho al principio (countless, bdd) con quien lo hace todo en la consulta (d4, sharpsat). Si se hacen varias preguntas, la construcción se paga una sola vez (ver la tabla de construcción y la sección 5). En negrita, el más rápido de cada fila entre los backends exactos; ✗ indica un resultado incorrecto y «—», que no termina o no ofrece la operación.</p>
+<h3>Número de configuraciones</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless</th><th class="num">bdd</th><th class="num">sdd</th><th class="num">dnnf (d4)</th><th class="num">sharpsat</th></tr></thead><tbody>
+<tr><td>car <span class="note">(13)</span></td><td class="num col-us"><b>0,6 ms</b></td><td class="num">0,01 s</td><td class="num">4,2 ms</td><td class="num">0,15 s</td><td class="num">3,7 ms</td></tr>
+<tr><td>printer <span class="note">(172)</span></td><td class="num col-us"><b>2,0 ms</b></td><td class="num">0,03 s</td><td class="num">7,2 ms ✗</td><td class="num">0,15 s</td><td class="num">0,08 s</td></tr>
+<tr><td>uClibc <span class="note">(236)</span></td><td class="num col-us"><b>0,05 s</b></td><td class="num">21 s</td><td class="num">—</td><td class="num">0,23 s</td><td class="num">15 s</td></tr>
+<tr><td>BusyBox <span class="note">(631)</span></td><td class="num col-us"><b>0,03 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">0,19 s</td><td class="num">—</td></tr>
+<tr><td>eCos aeb <span class="note">(1226)</span></td><td class="num col-us"><b>0,90 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>FreeBSD 8.0.0 <span class="note">(1397)</span></td><td class="num col-us"><b>40 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">84 s</td><td class="num">—</td></tr>
+<tr><td>Megatron-LM <span class="note">(1464)</span></td><td class="num col-us"><b>17 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">18 s</td><td class="num">—</td></tr>
+<tr><td>ERP <span class="note">(1920)</span></td><td class="num col-us"><b>5,77 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">57 s</td><td class="num">—</td></tr>
+<tr><td>e-agribusiness <span class="note">(2238)</span></td><td class="num col-us"><b>0,03 s</b></td><td class="num">1,66 s</td><td class="num">—</td><td class="num">1,26 s</td><td class="num">2,77 s</td></tr>
+<tr><td>CNN architectures <span class="note">(6867)</span></td><td class="num col-us"><b>0,58 s</b></td><td class="num">136 s</td><td class="num">0,65 s ✗</td><td class="num">1,51 s</td><td class="num">—</td></tr>
+<tr><td>Automotive #2 <span class="note">(18616)</span></td><td class="num col-us"><b>2,10 s</b></td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+</tbody></table></div>
+<h3>Muestreo de 100 configuraciones</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless</th><th class="num">bdd</th><th class="num">sharpsat</th></tr></thead><tbody>
+<tr><td>car <span class="note">(13)</span></td><td class="num col-us"><b>1,8 ms</b></td><td class="num">0,01 s</td><td class="num">4,2 ms</td></tr>
+<tr><td>printer <span class="note">(172)</span></td><td class="num col-us"><b>4,5 ms</b></td><td class="num">0,05 s</td><td class="num">3,18 s</td></tr>
+<tr><td>uClibc <span class="note">(236)</span></td><td class="num col-us"><b>0,04 s</b></td><td class="num">21 s</td><td class="num">229 s</td></tr>
+<tr><td>BusyBox <span class="note">(631)</span></td><td class="num col-us"><b>0,03 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>eCos aeb <span class="note">(1226)</span></td><td class="num col-us"><b>0,90 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>FreeBSD 8.0.0 <span class="note">(1397)</span></td><td class="num col-us"><b>40 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>Megatron-LM <span class="note">(1464)</span></td><td class="num col-us"><b>17 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>ERP <span class="note">(1920)</span></td><td class="num col-us"><b>5,23 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>e-agribusiness <span class="note">(2238)</span></td><td class="num col-us"><b>0,06 s</b></td><td class="num">1,99 s</td><td class="num">4,21 s</td></tr>
+<tr><td>CNN architectures <span class="note">(6867)</span></td><td class="num col-us"><b>0,70 s</b></td><td class="num">142 s</td><td class="num">—</td></tr>
+<tr><td>Automotive #2 <span class="note">(18616)</span></td><td class="num col-us"><b>2,49 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+</tbody></table></div>
+<h3>Features core</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless</th><th class="num">bdd</th><th class="num">sat (pysat)</th><th class="num">z3</th><th class="num">sdd</th></tr></thead><tbody>
+<tr><td>car <span class="note">(13)</span></td><td class="num col-us"><b>0,6 ms</b></td><td class="num">0,01 s</td><td class="num">0,7 ms</td><td class="num">0,02 s</td><td class="num">0,9 ms</td></tr>
+<tr><td>printer <span class="note">(172)</span></td><td class="num col-us"><b>1,8 ms</b></td><td class="num">0,03 s</td><td class="num">2,4 ms</td><td class="num">0,03 s</td><td class="num">0,01 s</td></tr>
+<tr><td>uClibc <span class="note">(236)</span></td><td class="num col-us"><b>0,04 s</b></td><td class="num">21 s</td><td class="num">0,07 s</td><td class="num">0,18 s</td><td class="num">—</td></tr>
+<tr><td>BusyBox <span class="note">(631)</span></td><td class="num col-us"><b>0,02 s</b></td><td class="num">—</td><td class="num">0,03 s</td><td class="num">0,11 s</td><td class="num">—</td></tr>
+<tr><td>eCos aeb <span class="note">(1226)</span></td><td class="num col-us">0,90 s</td><td class="num">—</td><td class="num"><b>0,10 s</b></td><td class="num">0,21 s</td><td class="num">—</td></tr>
+<tr><td>FreeBSD 8.0.0 <span class="note">(1397)</span></td><td class="num col-us">40 s</td><td class="num">—</td><td class="num"><b>1,84 s</b></td><td class="num">4,87 s</td><td class="num">—</td></tr>
+<tr><td>Megatron-LM <span class="note">(1464)</span></td><td class="num col-us">17 s</td><td class="num">—</td><td class="num"><b>0,06 s</b></td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td>ERP <span class="note">(1920)</span></td><td class="num col-us">5,30 s</td><td class="num">—</td><td class="num"><b>2,05 s</b></td><td class="num">5,01 s</td><td class="num">—</td></tr>
+<tr><td>e-agribusiness <span class="note">(2238)</span></td><td class="num col-us">0,04 s</td><td class="num">1,67 s</td><td class="num"><b>9,0 ms</b></td><td class="num">0,09 s</td><td class="num">—</td></tr>
+<tr><td>CNN architectures <span class="note">(6867)</span></td><td class="num col-us">0,59 s</td><td class="num">136 s</td><td class="num"><b>0,14 s</b></td><td class="num">1,20 s</td><td class="num">1,70 s</td></tr>
+<tr><td>Automotive #2 <span class="note">(18616)</span></td><td class="num col-us"><b>2,12 s</b></td><td class="num">—</td><td class="num">2,59 s</td><td class="num">28 s</td><td class="num">—</td></tr>
+</tbody></table></div>
+<h3>Features falsas opcionales</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless</th><th class="num">bdd</th><th class="num">sat (pysat)</th><th class="num">z3</th></tr></thead><tbody>
+<tr><td>car <span class="note">(13)</span></td><td class="num col-us"><b>0,5 ms</b></td><td class="num">0,01 s</td><td class="num">0,6 ms</td><td class="num">0,02 s</td></tr>
+<tr><td>printer <span class="note">(172)</span></td><td class="num col-us">2,0 ms</td><td class="num">0,03 s</td><td class="num"><b>1,6 ms</b></td><td class="num">0,04 s</td></tr>
+<tr><td>uClibc <span class="note">(236)</span></td><td class="num col-us"><b>0,04 s</b></td><td class="num">21 s</td><td class="num">0,05 s</td><td class="num">0,19 s</td></tr>
+<tr><td>BusyBox <span class="note">(631)</span></td><td class="num col-us"><b>0,04 s</b></td><td class="num">—</td><td class="num">0,04 s</td><td class="num">0,26 s</td></tr>
+<tr><td>eCos aeb <span class="note">(1226)</span></td><td class="num col-us">0,90 s</td><td class="num">—</td><td class="num"><b>0,09 s</b></td><td class="num">0,40 s</td></tr>
+<tr><td>FreeBSD 8.0.0 <span class="note">(1397)</span></td><td class="num col-us">40 s</td><td class="num">—</td><td class="num"><b>1,39 s</b></td><td class="num">7,44 s</td></tr>
+<tr><td>Megatron-LM <span class="note">(1464)</span></td><td class="num col-us">17 s</td><td class="num">—</td><td class="num"><b>0,05 s</b></td><td class="num">—</td></tr>
+<tr><td>ERP <span class="note">(1920)</span></td><td class="num col-us">5,31 s</td><td class="num">—</td><td class="num"><b>1,49 s</b></td><td class="num">8,68 s</td></tr>
+<tr><td>e-agribusiness <span class="note">(2238)</span></td><td class="num col-us">0,04 s</td><td class="num">1,71 s</td><td class="num"><b>0,04 s</b></td><td class="num">1,27 s</td></tr>
+<tr><td>CNN architectures <span class="note">(6867)</span></td><td class="num col-us"><b>0,59 s</b></td><td class="num">136 s</td><td class="num">1,25 s</td><td class="num">13 s</td></tr>
+<tr><td>Automotive #2 <span class="note">(18616)</span></td><td class="num col-us">2,15 s</td><td class="num">—</td><td class="num"><b>1,07 s</b></td><td class="num">—</td></tr>
+</tbody></table></div>
+<h3>Construcción del modelo (fm → backend)</h3>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless</th><th class="num">bdd</th><th class="num">sat (pysat)</th><th class="num">z3</th><th class="num">sdd</th><th class="num">dnnf (d4)</th><th class="num">sharpsat</th></tr></thead><tbody>
+<tr><td>car</td><td class="num col-us">0,4 ms</td><td class="num">0,01 s</td><td class="num">0,4 ms</td><td class="num">0,01 s</td><td class="num">0,6 ms</td><td class="num">0,6 ms</td><td class="num">0,2 ms</td></tr>
+<tr><td>printer</td><td class="num col-us">1,6 ms</td><td class="num">0,03 s</td><td class="num">0,8 ms</td><td class="num">0,02 s</td><td class="num">6,7 ms</td><td class="num">1,1 ms</td><td class="num">0,5 ms</td></tr>
+<tr><td>uClibc</td><td class="num col-us">0,03 s</td><td class="num">21 s</td><td class="num">0,04 s</td><td class="num">0,14 s</td><td class="num">> 300 s</td><td class="num">0,05 s</td><td class="num">0,04 s</td></tr>
+<tr><td>BusyBox</td><td class="num col-us">0,02 s</td><td class="num">> 300 s</td><td class="num">0,02 s</td><td class="num">0,08 s</td><td class="num">> 300 s</td><td class="num">0,02 s</td><td class="num">0,02 s</td></tr>
+<tr><td>eCos aeb</td><td class="num col-us">0,88 s</td><td class="num">> 300 s</td><td class="num">0,08 s</td><td class="num">0,16 s</td><td class="num">> 300 s</td><td class="num">0,08 s</td><td class="num">0,08 s</td></tr>
+<tr><td>FreeBSD 8.0.0</td><td class="num col-us">40 s</td><td class="num">> 300 s</td><td class="num">1,28 s</td><td class="num">4,02 s</td><td class="num">> 300 s</td><td class="num">1,29 s</td><td class="num">1,27 s</td></tr>
+<tr><td>Megatron-LM</td><td class="num col-us">17 s</td><td class="num">> 300 s</td><td class="num">0,04 s</td><td class="num">1,32 s</td><td class="num">> 300 s</td><td class="num">0,04 s</td><td class="num">0,04 s</td></tr>
+<tr><td>ERP</td><td class="num col-us">5,17 s</td><td class="num">> 300 s</td><td class="num">1,43 s</td><td class="num">3,74 s</td><td class="num">> 300 s</td><td class="num">1,48 s</td><td class="num">1,42 s</td></tr>
+<tr><td>e-agribusiness</td><td class="num col-us">0,03 s</td><td class="num">1,62 s</td><td class="num">4,6 ms</td><td class="num">0,08 s</td><td class="num">> 300 s</td><td class="num">5,9 ms</td><td class="num">3,4 ms</td></tr>
+<tr><td>CNN architectures</td><td class="num col-us">0,57 s</td><td class="num">136 s</td><td class="num">0,09 s</td><td class="num">1,01 s</td><td class="num">0,59 s</td><td class="num">0,10 s</td><td class="num">0,08 s</td></tr>
+<tr><td>Automotive #2</td><td class="num col-us">2,06 s</td><td class="num">> 300 s</td><td class="num">0,78 s</td><td class="num">22 s</td><td class="num">> 300 s</td><td class="num">0,87 s</td><td class="num">0,80 s</td></tr>
+</tbody></table></div>
+<p class="note">Ojo: dnnf y sharpsat solo escriben un fichero DIMACS al construir el modelo; todo su trabajo (compilación o conteo) ocurre en la consulta. countless y bdd compilan aquí el circuito, y por eso luego responden cada consulta en milisegundos.</p>
+<h2>4 · Calidad del muestreo</h2>
+<p class="sub">Para cada backend saco 1000 configuraciones con <code>sampling(1000)</code> y comparo la frecuencia con que aparece cada feature con su probabilidad exacta. Con un muestreo uniforme, la desviación media ronda el 1 %. Una desviación alta significa que la muestra no representa la línea de producto.</p>
+<div class="chart"><div class="legend" style="margin-top:0"><span><i class="sw" style="background:var(--s1)"></i>countless</span><span><i class="sw" style="background:var(--s2)"></i>bdd</span><span><i class="sw" style="background:var(--s3)"></i>sat (pysat)</span><span><i class="sw" style="background:var(--s4)"></i>sharpsat</span><span>✕ = no termina en 300 s</span></div><svg viewBox="0 0 1040 300" width="100%" role="img" aria-label="Desviación media del muestreo por backend"><line x1="52" x2="1030" y1="254.0" y2="254.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="258.0" text-anchor="end">0 %</text><line x1="52" x2="1030" y1="214.0" y2="214.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="218.0" text-anchor="end">10 %</text><line x1="52" x2="1030" y1="174.0" y2="174.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="178.0" text-anchor="end">20 %</text><line x1="52" x2="1030" y1="134.0" y2="134.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="138.0" text-anchor="end">30 %</text><line x1="52" x2="1030" y1="94.0" y2="94.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="98.0" text-anchor="end">40 %</text><line x1="52" x2="1030" y1="54.0" y2="54.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="58.0" text-anchor="end">50 %</text><line x1="52" x2="1030" y1="14.0" y2="14.0" stroke="var(--border)" stroke-width="1"/><text x="44" y="18.0" text-anchor="end">60 %</text><path d="M118.2,254 V254.5 Q118.2,250.5 122.2,250.5 H140.2 Q144.2,250.5 144.2,254.5 V254 Z" fill="var(--s1)"><title>countless · printer (172): desviación media 0,9 %, máxima 4 %</title></path><text class="lbl" x="131.2" y="245.5" text-anchor="middle">0,9 %</text><path d="M146.2,254 V254.6 Q146.2,250.6 150.2,250.6 H168.2 Q172.2,250.6 172.2,254.6 V254 Z" fill="var(--s2)"><title>bdd · printer (172): desviación media 0,9 %, máxima 4 %</title></path><path d="M174.2,254 V220.7 Q174.2,216.7 178.2,216.7 H196.2 Q200.2,216.7 200.2,220.7 V254 Z" fill="var(--s3)"><title>sat (pysat) · printer (172): desviación media 9,3 %, máxima 58 %</title></path><text class="lbl" x="187.2" y="211.7" text-anchor="middle">9 %</text><path d="M202.2,254 V254.9 Q202.2,250.9 206.2,250.9 H224.2 Q228.2,250.9 228.2,254.9 V254 Z" fill="var(--s4)"><title>sharpsat · printer (172): desviación media 0,8 %, máxima 4 %</title></path><text class="lbl" x="174.2" y="274" text-anchor="middle">printer (172)</text><path d="M362.8,254 V255.0 Q362.8,251.0 366.8,251.0 H384.8 Q388.8,251.0 388.8,255.0 V254 Z" fill="var(--s1)"><title>countless · uClibc (236): desviación media 0,8 %, máxima 5 %</title></path><text class="lbl" x="375.8" y="246.0" text-anchor="middle">0,8 %</text><path d="M390.8,254 V254.7 Q390.8,250.7 394.8,250.7 H412.8 Q416.8,250.7 416.8,254.7 V254 Z" fill="var(--s2)"><title>bdd · uClibc (236): desviación media 0,8 %, máxima 5 %</title></path><path d="M418.8,254 V188.3 Q418.8,184.3 422.8,184.3 H440.8 Q444.8,184.3 444.8,188.3 V254 Z" fill="var(--s3)"><title>sat (pysat) · uClibc (236): desviación media 17,4 %, máxima 100 %</title></path><text class="lbl" x="431.8" y="179.3" text-anchor="middle">17 %</text><text x="459.8" y="248" text-anchor="middle" style="font-size:10px">✕</text><rect x="446.8" y="14" width="26" height="240" fill="transparent"><title>sharpsat · uClibc (236): no termina en 300 s</title></rect><text class="lbl" x="418.8" y="274" text-anchor="middle">uClibc (236)</text><path d="M607.2,254 V253.7 Q607.2,249.7 611.2,249.7 H629.2 Q633.2,249.7 633.2,253.7 V254 Z" fill="var(--s1)"><title>countless · BusyBox (631): desviación media 1,1 %, máxima 5 %</title></path><text class="lbl" x="620.2" y="244.7" text-anchor="middle">1,1 %</text><text x="648.2" y="248" text-anchor="middle" style="font-size:10px">✕</text><rect x="635.2" y="14" width="26" height="240" fill="transparent"><title>bdd · BusyBox (631): no termina en 300 s</title></rect><path d="M663.2,254 V119.5 Q663.2,115.5 667.2,115.5 H685.2 Q689.2,115.5 689.2,119.5 V254 Z" fill="var(--s3)"><title>sat (pysat) · BusyBox (631): desviación media 34,6 %, máxima 100 %</title></path><text class="lbl" x="676.2" y="110.5" text-anchor="middle">35 %</text><text x="704.2" y="248" text-anchor="middle" style="font-size:10px">✕</text><rect x="691.2" y="14" width="26" height="240" fill="transparent"><title>sharpsat · BusyBox (631): no termina en 300 s</title></rect><text class="lbl" x="663.2" y="274" text-anchor="middle">BusyBox (631)</text><path d="M851.8,254 V255.4 Q851.8,251.4 855.8,251.4 H873.8 Q877.8,251.4 877.8,255.4 V254 Z" fill="var(--s1)"><title>countless · eCos aeb (1.226): desviación media 0,6 %, máxima 4 %</title></path><text class="lbl" x="864.8" y="246.4" text-anchor="middle">0,6 %</text><text x="892.8" y="248" text-anchor="middle" style="font-size:10px">✕</text><rect x="879.8" y="14" width="26" height="240" fill="transparent"><title>bdd · eCos aeb (1.226): no termina en 300 s</title></rect><path d="M907.8,254 V38.2 Q907.8,34.2 911.8,34.2 H929.8 Q933.8,34.2 933.8,38.2 V254 Z" fill="var(--s3)"><title>sat (pysat) · eCos aeb (1.226): desviación media 55,0 %, máxima 100 %</title></path><text class="lbl" x="920.8" y="29.2" text-anchor="middle">55 %</text><text x="948.8" y="248" text-anchor="middle" style="font-size:10px">✕</text><rect x="935.8" y="14" width="26" height="240" fill="transparent"><title>sharpsat · eCos aeb (1.226): no termina en 300 s</title></rect><text class="lbl" x="907.8" y="274" text-anchor="middle">eCos aeb (1.226)</text><line x1="52" x2="1030" y1="254" y2="254" stroke="var(--text-secondary)" stroke-width="1"/></svg></div>
+<div class="scroll" style="margin-top:14px"><table><thead><tr><th>Modelo</th><th>Backend</th><th class="num">Desviación media</th><th class="num">Desviación máxima</th><th class="num">Tiempo (1000 muestras)</th></tr></thead><tbody>
+<tr><td>printer (172)</td><td>countless</td><td class="num">0,9 %</td><td class="num">4 %</td><td class="num">0,03 s</td></tr>
+<tr><td>printer (172)</td><td>bdd</td><td class="num">0,9 %</td><td class="num">4 %</td><td class="num">0,25 s</td></tr>
+<tr><td>printer (172)</td><td>sat (pysat)</td><td class="num">9,3 %</td><td class="num">58 %</td><td class="num">0,03 s</td></tr>
+<tr><td>printer (172)</td><td>sharpsat</td><td class="num">0,8 %</td><td class="num">4 %</td><td class="num">265 s</td></tr>
+<tr><td>uClibc (236)</td><td>countless</td><td class="num">0,8 %</td><td class="num">5 %</td><td class="num">0,13 s</td></tr>
+<tr><td>uClibc (236)</td><td>bdd</td><td class="num">0,8 %</td><td class="num">5 %</td><td class="num">24 s</td></tr>
+<tr><td>uClibc (236)</td><td>sat (pysat)</td><td class="num">17,4 %</td><td class="num">100 %</td><td class="num">0,13 s</td></tr>
+<tr><td>uClibc (236)</td><td>sharpsat</td><td class="num" colspan="3">no termina en 300 s</td></tr>
+<tr><td>BusyBox (631)</td><td>countless</td><td class="num">1,1 %</td><td class="num">5 %</td><td class="num">0,16 s</td></tr>
+<tr><td>BusyBox (631)</td><td>bdd</td><td class="num" colspan="3">no termina en 300 s</td></tr>
+<tr><td>BusyBox (631)</td><td>sat (pysat)</td><td class="num">34,6 %</td><td class="num">100 %</td><td class="num">0,15 s</td></tr>
+<tr><td>BusyBox (631)</td><td>sharpsat</td><td class="num" colspan="3">no termina en 300 s</td></tr>
+<tr><td>eCos aeb (1.226)</td><td>countless</td><td class="num">0,6 %</td><td class="num">4 %</td><td class="num">1,11 s</td></tr>
+<tr><td>eCos aeb (1.226)</td><td>bdd</td><td class="num" colspan="3">no termina en 300 s</td></tr>
+<tr><td>eCos aeb (1.226)</td><td>sat (pysat)</td><td class="num">55,0 %</td><td class="num">100 %</td><td class="num">0,41 s</td></tr>
+<tr><td>eCos aeb (1.226)</td><td>sharpsat</td><td class="num" colspan="3">no termina en 300 s</td></tr>
+</tbody></table></div>
+<h3>Reproducibilidad con <code>random.seed</code> (car, 240 configuraciones)</h3>
+<p class="sub">Repito 2400 veces <code>sampling(1)</code>, cada vez con una semilla distinta. Si el backend respeta la semilla y es uniforme, deben salir las 240 configuraciones con un χ² de unos 239.</p>
+<div class="scroll"><table><thead><tr><th>Backend</th><th class="num">Configuraciones distintas</th><th class="num">χ² (239 g.l.)</th><th class="num">Tiempo</th></tr></thead><tbody>
+<tr><td>countless</td><td class="num">240 / 240</td><td class="num">232</td><td class="num">0,30 s</td></tr>
+<tr><td>bdd</td><td class="num">240 / 240</td><td class="num">226</td><td class="num">0,49 s</td></tr>
+<tr><td>sat (pysat)</td><td class="num">1 / 240</td><td class="num">573.600</td><td class="num">0,19 s</td></tr>
+<tr><td>sharpsat</td><td class="num">1 / 240</td><td class="num">573.600</td><td class="num">5,69 s</td></tr>
+</tbody></table></div>
+<p class="note">sat y sharpsat ignoran <code>random.seed</code>: con cualquier semilla devuelven siempre la misma configuración, así que no se pueden obtener muestras independientes llamándolos varias veces.</p>
+<h2>5 · Escenario de configurador interactivo</h2>
+<p class="sub">Simula un configurador: se compila el modelo una vez y luego se piden (a) la probabilidad de que aparezca cada feature y (b) 50 conteos, cada uno con dos features fijadas al azar. bdd usa sus propias operaciones. flamapy-dnnf no admite configuraciones parciales, así que pongo el coste de una sola consulta de conteo, porque cada consulta vuelve a ejecutar d4.</p>
+<div class="scroll"><table><thead><tr><th>Modelo</th><th class="num col-us">countless<br><span style="font-weight:400">compilar</span></th><th class="num">countless<br><span style="font-weight:400">prob. de todas</span></th><th class="num">countless<br><span style="font-weight:400">50 conteos parciales</span></th><th class="num">bdd<br><span style="font-weight:400">compilar</span></th><th class="num">bdd<br><span style="font-weight:400">prob. de todas</span></th><th class="num">bdd<br><span style="font-weight:400">50 conteos parciales</span></th><th class="num">dnnf (d4)<br><span style="font-weight:400">1 conteo total</span></th></tr></thead><tbody>
+<tr><td>printer</td><td class="num col-us">1,6 ms</td><td class="num">0,2 ms</td><td class="num">0,4 ms</td><td class="num">0,03 s</td><td class="num">2,2 ms</td><td class="num">0,02 s</td><td class="num">0,15 s</td></tr>
+<tr><td>uClibc</td><td class="num col-us">0,04 s</td><td class="num">0,4 ms</td><td class="num">1,0 ms</td><td class="num">28 s</td><td class="num">0,63 s</td><td class="num">7,42 s</td><td class="num">0,19 s</td></tr>
+<tr><td>e-agribusiness</td><td class="num col-us">0,03 s</td><td class="num">6,8 ms</td><td class="num">0,02 s</td><td class="num">1,78 s</td><td class="num">0,12 s</td><td class="num">1,89 s</td><td class="num">1,36 s</td></tr>
+<tr><td>CNN architectures</td><td class="num col-us">0,95 s</td><td class="num">0,02 s</td><td class="num">0,03 s</td><td class="num">197 s</td><td class="num">1,10 s</td><td class="num">13 s</td><td class="num">1,47 s</td></tr>
+<tr><td>BusyBox</td><td class="num col-us">0,02 s</td><td class="num">0,8 ms</td><td class="num">1,4 ms</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">0,17 s</td></tr>
+<tr><td>eCos aeb</td><td class="num col-us">0,87 s</td><td class="num">0,02 s</td><td class="num">0,20 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">d4 aborta</td></tr>
+<tr><td>Automotive #2</td><td class="num col-us">2,00 s</td><td class="num">0,05 s</td><td class="num">0,08 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">d4 aborta</td></tr>
+<tr><td>Megatron-LM</td><td class="num col-us">16 s</td><td class="num">0,43 s</td><td class="num">4,42 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">> 300 s</td><td class="num">17 s</td></tr>
+</tbody></table></div>
+<h2>Metodología y salvedades</h2><ul class="tight">
+<li>flamapy 2.9.0 y todos sus plugins (bdd, pysat, z3, sdd, dnnf, sharpsat) desde PyPI; flamapy-countless 0.1.0 desde PyPI. Python 3.12, Linux, un portátil de 8 núcleos.</li>
+<li>d4 (crillab/d4, rama master) compilado desde el código fuente con GMP 6.3 local, en modo release. Hubo que dar un cuerpo por defecto a <code>DAG::computeNbModels</code> para que enlazara con GCC 13; el algoritmo no cambia.</li>
+<li>Un proceso por (modelo, backend) con un límite de 300 s, 4 procesos a la vez. El muestreo y el configurador corrieron al mismo tiempo: los tiempos absolutos tienen ruido, pero las diferencias de órdenes de magnitud no dependen de ello.</li>
+<li>Una sola ejecución por caso, sin repeticiones. Los valores de las features (core, dead, etc.) se comparan como conjuntos ordenados.</li>
+<li>Todo es nivel booleano: las restricciones aritméticas y de cadenas (Megatron-LM) se ignoran en todos los backends salvo z3.</li>
+<li>Scripts: <code>all_backends.py</code>, <code>uniformity.py</code> e <code>interactive.py</code>, junto al informe.</li></ul>
+<div class="foot">countless · https://github.com/juaquicar/countless · flamapy-countless en PyPI · informe generado el 9-12-2026</div>
+</div></div></body></html>
