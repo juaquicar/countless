@@ -7,3 +7,8 @@
 /tools/video/frames
 /tools/video/*.log
 /tools/video/frames_*
+# Python extension (maturin develop) and caches
+/crates/python/python/**/*.so
+__pycache__/
+*.egg-info/
+/crates/python/dist

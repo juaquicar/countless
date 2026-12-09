@@ -135,6 +135,29 @@ let r = m.report(&[(m.find("Electric").unwrap(), true)]);
 println!("{:?} core features", r.core.len());
 ```
 
+**From flamapy** — the `flamapy-countless` plugin (`crates/python`) adds a `countless`
+backend to [flamapy](https://flamapy.github.io): a plain wheel with the compiler inside, no
+external binary.
+
+```bash
+pip install ./crates/python        # needs a Rust toolchain; builds with maturin
+```
+
+```python
+from flamapy.interfaces.python.flamapy_feature_model import FLAMAFeatureModel
+fm = FLAMAFeatureModel('model.uvl')
+fm.configurations_number(backend='countless')
+fm.core_features(backend='countless')    # also dead / false-optional features,
+fm.sampling(100, backend='countless')    # commonality, uniform sampling...
+```
+
+It ships calibrated costs, so `backend='auto'` picks it where it is the fastest. Checked
+on the SoftVarE benchmark: through flamapy's UVL reader and writer it gives the same count as
+the CLI on all 2,201 models both read, and the same satisfiable, core, dead and
+false-optional features as flamapy's `sat` backend (and the same count as `bdd`) on all 1,090
+models of up to ~1,000 features where those finish.
+See [`crates/python/README.md`](crates/python/README.md).
+
 ## Megatron-LM
 
 The app can fetch [`jagalindo/megatron-lm-uvl`](https://github.com/jagalindo/megatron-lm-uvl),

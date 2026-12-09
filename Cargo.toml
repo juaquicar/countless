@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/core", "crates/cli", "crates/wasm"]
+members = ["crates/core", "crates/cli", "crates/wasm", "crates/python"]
 default-members = ["crates/cli"]
 
 [workspace.package]
@@ -16,3 +16,9 @@ lto = true
 codegen-units = 1
 strip = true
 panic = "abort"
+
+# The Python extension (crates/python, built by maturin) must unwind: a panic
+# becomes a Python exception instead of killing the interpreter.
+[profile.python]
+inherits = "release"
+panic = "unwind"

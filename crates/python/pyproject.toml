@@ -1,0 +1,35 @@
+[build-system]
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
+
+[project]
+name = "flamapy-countless"
+description = "flamapy plugin: exact counting, feature analysis and uniform sampling of feature models with the countless d-DNNF compiler (native, no external binaries)"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "AGPL-3.0-or-later"
+authors = [{ name = "Juanma Quijada" }]
+keywords = ["feature models", "UVL", "flamapy", "d-DNNF", "model counting", "#SAT", "software product lines"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
+    "Topic :: Software Development",
+    "Topic :: Scientific/Engineering",
+]
+dependencies = ["flamapy-fw~=2.9", "flamapy-fm~=2.9"]
+dynamic = ["version"]
+
+[project.optional-dependencies]
+test = ["pytest", "flamapy-sat~=2.9", "flamapy-bdd~=2.9"]
+
+[project.urls]
+Homepage = "https://github.com/juaquicar/countless"
+
+[project.entry-points."flamapy.plugins"]
+countless = "flamapy.metamodels.countless_metamodel"
+
+[tool.maturin]
+python-source = "python"
+module-name = "flamapy.metamodels.countless_metamodel._native"
+profile = "python"
+features = ["pyo3/extension-module"]

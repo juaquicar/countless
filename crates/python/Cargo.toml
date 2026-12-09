@@ -1,0 +1,18 @@
+[package]
+name = "countless-python"
+description = "Python bindings of the countless engine (the native part of flamapy-countless)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+countless-core = { path = "../core" }
+num-bigint = { version = "0.4", default-features = false, features = ["std"] }
+pyo3 = { version = "0.25", features = ["extension-module", "abi3-py311", "num-bigint"] }
