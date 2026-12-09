@@ -82,4 +82,13 @@ maturin develop -m crates/python/Cargo.toml   # or: cd crates/python && maturin 
 pytest crates/python/tests
 ```
 
+## Releasing
+
+`.github/workflows/python.yml` tests the plugin on Linux, macOS and Windows and builds abi3
+wheels (manylinux and musllinux x86_64/aarch64, macOS x86_64/arm64, Windows x64/arm64) plus the
+sdist on every push. Pushing a tag `py-vX.Y.Z`, where `X.Y.Z` is the version in the root
+`Cargo.toml`, also publishes them to PyPI through trusted publishing. Before the first release,
+add a pending publisher on pypi.org: project `flamapy-countless`, this repository, workflow
+`python.yml`, environment `pypi`.
+
 License: AGPL-3.0-or-later, like countless.

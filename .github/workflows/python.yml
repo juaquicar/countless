@@ -1,0 +1,118 @@
+# flamapy-countless (crates/python): test on every platform, build abi3 wheels and the sdist,
+# and publish them to PyPI when a tag py-vX.Y.Z is pushed (X.Y.Z must be the Cargo version).
+#
+# Publishing uses PyPI trusted publishing (no token): on pypi.org, add a pending publisher for the
+# project "flamapy-countless" with this repository, the workflow "python.yml" and the
+# environment "pypi".
+name: Python wheels
+
+on:
+  push:
+    branches: [main]
+    tags: ['py-v*']
+    paths-ignore: ['docs/**', 'web/**', 'tools/**', 'bench/**', '*.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.11', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Core tests
+        run: cargo test --release -p countless-core
+      - name: Build and install the plugin
+        run: python -m pip install ./crates/python pytest flamapy flamapy-bdd
+      - name: Plugin tests
+        run: python -m pytest -q crates/python/tests
+
+  wheels:
+    name: wheel (${{ matrix.platform.os }}, ${{ matrix.platform.target }}${{ matrix.platform.manylinux && format(', {0}', matrix.platform.manylinux) || '' }})
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { os: ubuntu-latest, target: aarch64, manylinux: auto }
+          - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
+          - { os: ubuntu-latest, target: aarch64, manylinux: musllinux_1_2 }
+          - { os: macos-latest, target: x86_64 }
+          - { os: macos-latest, target: aarch64 }
+          - { os: windows-latest, target: x64 }
+          - { os: windows-latest, target: aarch64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Ship the license in the wheel
+        shell: bash
+        run: cp LICENSE crates/python/LICENSE
+      - uses: PyO3/maturin-action@v1
+        with:
+          target: ${{ matrix.platform.target }}
+          manylinux: ${{ matrix.platform.manylinux }}
+          args: --release --out dist -m crates/python/Cargo.toml
+          sccache: 'true'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.platform.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux || 'native' }}
+          path: dist
+
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag matches the Cargo version
+        if: startsWith(github.ref, 'refs/tags/py-v')
+        run: |
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          test "py-v$version" = "$GITHUB_REF_NAME" || {
+            echo "::error::tag $GITHUB_REF_NAME does not match the Cargo version $version"; exit 1; }
+      - name: Ship the license in the sdist
+        run: cp LICENSE crates/python/LICENSE
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: sdist
+          args: --out dist -m crates/python/Cargo.toml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-sdist
+          path: dist
+
+  publish:
+    name: publish to PyPI
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    needs: [test, wheels, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/flamapy-countless
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
