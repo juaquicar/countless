@@ -15,4 +15,4 @@ crate-type = ["cdylib"]
 [dependencies]
 countless-core = { path = "../core" }
 num-bigint = { version = "0.4", default-features = false, features = ["std"] }
-pyo3 = { version = "0.25", features = ["extension-module", "abi3-py311", "num-bigint"] }
+pyo3 = { version = "0.25", features = ["extension-module", "abi3-py311", "num-bigint", "generate-import-lib"] }
