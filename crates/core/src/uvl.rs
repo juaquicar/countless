@@ -71,6 +71,8 @@ pub struct FeatureModel {
     pub raw_clauses: Vec<Vec<i32>>,
     /// Number of Boolean variables when the model came from DIMACS.
     pub dimacs_vars: usize,
+    /// The model came from DIMACS (possibly with no variables and no clauses).
+    pub dimacs: bool,
 }
 
 #[derive(Debug)]
@@ -384,7 +386,7 @@ impl FeatureModel {
         if !cur.is_empty() {
             clauses.push(cur);
         }
-        let mut fm = FeatureModel { dimacs_vars: nvars, raw_clauses: clauses, ..Default::default() };
+        let mut fm = FeatureModel { dimacs_vars: nvars, raw_clauses: clauses, dimacs: true, ..Default::default() };
         for v in 1..=nvars {
             fm.features.push(Feature {
                 name: names.remove(&v).unwrap_or_else(|| format!("x{v}")),
@@ -398,7 +400,7 @@ impl FeatureModel {
     }
 
     pub fn is_dimacs(&self) -> bool {
-        self.dimacs_vars > 0 || !self.raw_clauses.is_empty()
+        self.dimacs || self.dimacs_vars > 0 || !self.raw_clauses.is_empty()
     }
 
     pub fn depth(&self, mut f: usize) -> usize {

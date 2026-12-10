@@ -246,7 +246,9 @@ pub fn encode(fm: &FeatureModel) -> Cnf {
         cnf.clauses = fm.raw_clauses.clone();
     } else {
         let var = |f: usize| f as Lit + 1;
-        cnf.add(vec![var(0)]); // the root is always selected
+        if nf > 0 {
+            cnf.add(vec![var(0)]); // the root is always selected
+        }
         for (f, feat) in fm.features.iter().enumerate() {
             if let Some(p) = feat.parent {
                 cnf.add(vec![-var(f), var(p)]);

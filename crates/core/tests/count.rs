@@ -141,3 +141,19 @@ fn big_alternative_and_cardinality_groups() {
     // 100 * (C(6,2)+C(6,3)) = 100 * 35
     assert_eq!(m.count().to_string(), "3500");
 }
+
+#[test]
+fn dimacs_edge_cases() {
+    // (input, exact count): no variables, unsatisfiable, free variables only
+    let cases = [
+        ("p cnf 0 0\n", 1u32),
+        ("p cnf 0 1\n0\n", 0),
+        ("p cnf 2 2\n1 2 0\n0\n", 0),
+        ("p cnf 3 0\n", 8),
+        ("p cnf 1 2\n1 0\n-1 0\n", 0),
+    ];
+    for (src, want) in cases {
+        let m = Model::from_text(src).unwrap();
+        assert_eq!(m.count(), want.into(), "{src:?}");
+    }
+}
