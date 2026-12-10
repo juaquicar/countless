@@ -71,7 +71,7 @@ jobs:
           python-version: '3.12'
       - name: Ship the license in the wheel
         shell: bash
-        run: cp LICENSE crates/python/LICENSE
+        run: cp LICENSE-MIT LICENSE-APACHE crates/python/
       - uses: PyO3/maturin-action@v1
         with:
           target: ${{ matrix.platform.target }}
@@ -94,7 +94,7 @@ jobs:
           test "py-v$version" = "$GITHUB_REF_NAME" || {
             echo "::error::tag $GITHUB_REF_NAME does not match the Cargo version $version"; exit 1; }
       - name: Ship the license in the sdist
-        run: cp LICENSE crates/python/LICENSE
+        run: cp LICENSE-MIT LICENSE-APACHE crates/python/
       - uses: PyO3/maturin-action@v1
         with:
           command: sdist
