@@ -91,4 +91,4 @@ sdist on every push. Pushing a tag `py-vX.Y.Z`, where `X.Y.Z` is the version in 
 add a pending publisher on pypi.org: project `flamapy-countless`, this repository, workflow
 `python.yml`, environment `pypi`.
 
-License: AGPL-3.0-or-later, like countless.
+License: MIT OR Apache-2.0, like countless.

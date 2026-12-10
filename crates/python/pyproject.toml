@@ -7,7 +7,7 @@ name = "flamapy-countless"
 description = "flamapy plugin: exact counting, feature analysis and uniform sampling of feature models with the countless d-DNNF compiler (native, no external binaries)"
 readme = "README.md"
 requires-python = ">=3.11"
-license = "AGPL-3.0-or-later"
+license = "MIT OR Apache-2.0"
 authors = [{ name = "Juanma Quijada" }]
 keywords = ["feature models", "UVL", "flamapy", "d-DNNF", "model counting", "#SAT", "software product lines"]
 classifiers = [

@@ -192,5 +192,6 @@ cargo build --release                      # CLI in target/release/countless
 
 ## License
 
-AGPL-3.0-or-later © Juanma Quijada. If you run a modified version as a
-service, share the source.
+Licensed under either of [Apache License 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT), at your
+option. © Juanma Quijada. Versions up to 0.1.0 (including flamapy-countless 0.1.0 on PyPI) were
+released under AGPL-3.0-or-later.

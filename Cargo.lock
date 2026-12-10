@@ -20,14 +20,14 @@ dependencies = [
 
 [[package]]
 name = "countless"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "countless-core",
 ]
 
 [[package]]
 name = "countless-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "num-bigint",
  "num-traits",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "countless-python"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "countless-core",
  "num-bigint",
@@ -44,7 +44,7 @@ dependencies = [
 
 [[package]]
 name = "countless-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "countless-core",
 ]
