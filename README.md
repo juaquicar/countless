@@ -172,7 +172,7 @@ Boolean abstraction and says so.)
   with arithmetic, aggregates or string functions are skipped and reported.
 * No clause learning yet: the hardest Linux-kernel models (60k+ features,
   hundreds of thousands of clauses) are out of reach, as they are for most
-  exact counters. `--max-nodes` caps the effort.
+  exact counters. `--max-nodes` and `--max-memory` cap the effort.
 * UVL `imports` are not supported: merge submodels into one file.
 
 ## Example models

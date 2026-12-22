@@ -71,6 +71,31 @@ impl Dnnf {
             .sum()
     }
 
+    /// Estimated bytes of the circuit plus one bottom-up pass over it (`count`,
+    /// `sample`), and plus the top-down pass as well (`analyze`). A count over
+    /// `k` variables takes at most `k + 1` bits.
+    pub fn query_bytes(&self) -> (u64, u64) {
+        let num = |bits: u64| 40 + bits / 64 * 8 + 8;
+        let all = self.nvars as u64;
+        let mut scope: Vec<u64> = Vec::with_capacity(self.nodes.len());
+        let (mut up, mut down) = (0, 0);
+        for n in &self.nodes {
+            let k = match n {
+                Node::And(kids) => kids.iter().map(|&k| scope[k as usize]).sum(),
+                Node::Dec(edges) => edges
+                    .iter()
+                    .map(|e| (e.lits.len() + e.free.len()) as u64 + scope[e.child as usize])
+                    .max()
+                    .unwrap_or(0),
+                _ => 0,
+            };
+            scope.push(k);
+            up += std::mem::size_of::<Node>() as u64 + crate::compile::node_heap(n) + num(k);
+            down += num(all.saturating_sub(k));
+        }
+        (up, up + down + all * num(all))
+    }
+
     /// Model count of every node under the assumptions (bottom-up).
     pub fn up(&self, a: &Assume) -> Vec<BigUint> {
         let mut up: Vec<BigUint> = Vec::with_capacity(self.nodes.len());

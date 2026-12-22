@@ -18,7 +18,8 @@ MODEL is a UVL file (Universal Variability Language) or a DIMACS CNF.
 +F forces feature F on, -F forces it off (quote names with spaces).
 
 OPTIONS
-    --max-nodes N    give up when the circuit grows past N nodes (default 4000000)
+    --max-nodes N    give up when the circuit grows past N nodes (default 16000000)
+    --max-memory M   give up when the compiler needs more than M MiB (default 6144)
     --json           machine-readable output (count, analyze)
 ";
 
@@ -29,6 +30,8 @@ struct Args {
     n: usize,
     seed: u64,
     max_nodes: usize,
+    /// In MiB.
+    max_memory: u64,
     json: bool,
 }
 
@@ -38,12 +41,13 @@ fn parse_args() -> Result<Args, String> {
     if cmd == "-h" || cmd == "--help" || cmd == "help" {
         return Err(HELP.into());
     }
-    let mut a = Args { cmd, path: String::new(), picks: vec![], n: 10, seed: 1, max_nodes: Limits::default().max_nodes, json: false };
+    let mut a = Args { cmd, path: String::new(), picks: vec![], n: 10, seed: 1, max_nodes: Limits::default().max_nodes, max_memory: Limits::default().max_bytes >> 20, json: false };
     while let Some(x) = it.next() {
         match x.as_str() {
             "-n" => a.n = it.next().and_then(|v| v.parse().ok()).ok_or("-n needs a number")?,
             "--seed" => a.seed = it.next().and_then(|v| v.parse().ok()).ok_or("--seed needs a number")?,
             "--max-nodes" => a.max_nodes = it.next().and_then(|v| v.parse().ok()).ok_or("--max-nodes needs a number")?,
+            "--max-memory" => a.max_memory = it.next().and_then(|v| v.parse().ok()).ok_or("--max-memory needs a number of MiB")?,
             "--json" => a.json = true,
             s if s.starts_with('+') && !a.path.is_empty() => a.picks.push((s[1..].to_string(), true)),
             s if s.starts_with('-') && !a.path.is_empty() && s.len() > 1 => a.picks.push((s[1..].to_string(), false)),
@@ -85,7 +89,7 @@ fn run() -> Result<(), String> {
     let a = parse_args()?;
     let src = std::fs::read_to_string(&a.path).map_err(|e| format!("{}: {e}", a.path))?;
     let t0 = Instant::now();
-    let model = Model::from_text_with(&src, Limits { max_nodes: a.max_nodes }).map_err(|e| format!("{}: {e}", a.path))?;
+    let model = Model::from_text_with(&src, Limits { max_nodes: a.max_nodes, max_bytes: a.max_memory << 20 }).map_err(|e| format!("{}: {e}", a.path))?;
     let secs = t0.elapsed().as_secs_f64();
     let mut picks = Vec::new();
     for (name, on) in &a.picks {

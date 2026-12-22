@@ -70,8 +70,11 @@ CountlessFeatureInclusionProbability().execute(model).get_result()  # {feature: 
 * Boolean feature models (with group cardinalities). Typed features count as present/absent;
   arithmetic, aggregate and string constraints are left out, with flamapy's usual warning.
 * `max_nodes` (`FmToCountless(fm, max_nodes=...)`, or the environment variable
-  `FLAMAPY_COUNTLESS_MAX_NODES` when going through the facade) bounds the circuit, 4 million
-  nodes by default; past it the transformation fails instead of exhausting memory.
+  `FLAMAPY_COUNTLESS_MAX_NODES` when going through the facade) bounds the circuit, 16 million
+  nodes by default. `max_memory` (or `FLAMAPY_COUNTLESS_MAX_MEMORY`), in MiB, bounds the
+  estimated memory of the compiler and of each query, 6144 by default; lower it on machines or
+  containers with less than 8 GB. Past either limit the transformation raises a `FlamaException`
+  (a query, a `MemoryError`) instead of running out of memory, which would abort Python.
 * No clause learning yet: the hardest Linux-kernel models do not compile.
 
 ## Development

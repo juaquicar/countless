@@ -27,10 +27,11 @@ class CountlessModel(VariabilityModel):
 
     @classmethod
     def from_uvl(cls, text: str, original_model: Optional[Any] = None,
-                 max_nodes: Optional[int] = None) -> 'CountlessModel':
-        """Compile a UVL (or DIMACS) text directly."""
+                 max_nodes: Optional[int] = None,
+                 max_memory: Optional[int] = None) -> 'CountlessModel':
+        """Compile a UVL (or DIMACS) text directly (``max_memory`` in MiB)."""
         try:
-            circuit = Circuit(text, max_nodes)
+            circuit = Circuit(text, max_nodes, max_memory)
         except ValueError as error:
             raise FlamaException(f'countless could not compile the model: {error}') from error
         return cls(circuit, original_model)

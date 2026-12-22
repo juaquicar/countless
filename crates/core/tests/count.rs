@@ -157,3 +157,57 @@ fn dimacs_edge_cases() {
         assert_eq!(m.count(), want.into(), "{src:?}");
     }
 }
+
+/// Past the memory budget the compiler returns an error (a failed allocation
+/// would abort the process), and a budget it respects changes nothing.
+#[test]
+fn memory_budget() {
+    use countless_core::compile::Limits;
+    let mut src = String::from("features\n  R\n    optional\n");
+    for i in 0..60 {
+        src.push_str(&format!("      F{i}\n"));
+    }
+    src.push_str("constraints\n");
+    for i in 0..60 {
+        src.push_str(&format!("  F{i} | F{} | !F{}\n", (i * 7 + 3) % 60, (i * 11 + 5) % 60));
+    }
+    let free = Model::from_text(&src).unwrap();
+    let peak = free.stats.peak_bytes;
+    let with = |max_bytes| Model::from_text_with(&src, Limits { max_bytes, ..Limits::default() });
+    assert_eq!(with(peak).unwrap().count(), free.count());
+    assert!(with(peak / 2).is_err());
+    let (one, two) = free.dnnf.query_bytes();
+    assert!(0 < one && one < two);
+}
+
+/// Both branching orders (small limits skip the quick first attempt) agree
+/// with brute force on random clauses of mixed length, split or not.
+#[test]
+fn both_orders_match_brute_force() {
+    use countless_core::compile::{compile_with, Limits};
+    let mut rng = Rng::new(7);
+    for round in 0..600 {
+        let n = 4 + (rng.next_u64() % 9) as usize;
+        let m = (rng.next_u64() % (2 * n as u64)) as usize;
+        let clauses = (0..m)
+            .filter_map(|_| {
+                let len = 1 + (rng.next_u64() % 40).min(38) as usize % 5;
+                let c = (0..len)
+                    .map(|_| (1 + (rng.next_u64() % n as u64) as i32) * if rng.next_u64() & 1 == 0 { 1 } else { -1 })
+                    .collect();
+                countless_core::cnf::normalise(c)
+            })
+            .collect();
+        let cnf = Cnf { nvars: n, n_features: n, clauses };
+        let open = vec![0i8; n + 1];
+        let (count, with) = brute(&cnf, &open);
+        for max_nodes in [1_000, Limits::default().max_nodes] {
+            let (d, _) = compile_with(&cnf, Limits { max_nodes, ..Limits::default() }).unwrap();
+            let a = d.analyze(&open);
+            assert_eq!(a.count, count.into(), "round {round} {cnf:?}");
+            for v in 1..=n {
+                assert_eq!(a.with[v], with[v].into(), "round {round} variable {v} {cnf:?}");
+            }
+        }
+    }
+}

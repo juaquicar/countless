@@ -112,7 +112,7 @@ fn bits(m: &[bool], nf: usize) -> Vec<u64> {
 #[no_mangle]
 pub unsafe extern "C" fn cl_load(ptr: *const u8, len: usize, max_nodes: u32) -> u32 {
     let src = text(ptr, len);
-    let limits = Limits { max_nodes: if max_nodes == 0 { Limits::default().max_nodes } else { max_nodes as usize } };
+    let limits = Limits { max_nodes: if max_nodes == 0 { Limits::default().max_nodes } else { max_nodes as usize }, ..Limits::default() };
     let model = match Model::from_text_with(src, limits) {
         Ok(m) => m,
         Err(e) => {

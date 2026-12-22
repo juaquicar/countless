@@ -210,6 +210,15 @@ def test_max_nodes_limit_raises(model_path):
         FmToCountless(fm, max_nodes=1).transform()
 
 
+def test_max_memory_limit_raises(model_path, monkeypatch):
+    fm = UVLReader(model_path).transform()
+    with pytest.raises(FlamaException):
+        FmToCountless(fm, max_memory=0).transform()
+    monkeypatch.setenv('FLAMAPY_COUNTLESS_MAX_MEMORY', '0')
+    with pytest.raises(FlamaException):
+        FmToCountless(fm).transform()
+
+
 def test_model_str():
     fm = UVLReader(os.path.join(EXAMPLES, 'car.uvl')).transform()
     assert 'features' in str(FmToCountless(fm).transform())
