@@ -4,6 +4,11 @@
 # Publishing uses PyPI trusted publishing (no token): on pypi.org, add a pending publisher for the
 # project "flamapy-countless" with this repository, the workflow "python.yml" and the
 # environment "pypi".
+#
+# GitHub often has no free macOS runner, so macOS does not hold back the rest: the Linux and Windows
+# wheels are published once their own tests pass, and the macOS wheels are added to the same release
+# when the macOS tests do. The sdist goes with the latter; otherwise pip on a Mac would pick it and
+# try to compile the new version instead of installing the previous wheel.
 name: Python wheels
 
 on:
@@ -28,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ['3.11', '3.13']
         # python-sat (pulled in by flamapy) publishes no Windows wheel for 3.13 and does not
         # build from source there, so Windows tests on 3.12.
@@ -36,7 +41,7 @@ jobs:
           - { os: windows-latest, python: '3.13' }
         include:
           - { os: windows-latest, python: '3.12' }
-    steps:
+    steps: &test-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -49,6 +54,16 @@ jobs:
       - name: Plugin tests
         run: python -m pytest -q crates/python/tests
 
+  test-macos:
+    name: test (${{ matrix.os }}, py${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest]
+        python: ['3.11', '3.13']
+    steps: *test-steps
+
   wheels:
     name: wheel (${{ matrix.platform.os }}, ${{ matrix.platform.target }}${{ matrix.platform.manylinux && format(', {0}', matrix.platform.manylinux) || '' }})
     runs-on: ${{ matrix.platform.os }}
@@ -60,11 +75,9 @@ jobs:
           - { os: ubuntu-latest, target: aarch64, manylinux: auto }
           - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
           - { os: ubuntu-latest, target: aarch64, manylinux: musllinux_1_2 }
-          - { os: macos-latest, target: x86_64 }
-          - { os: macos-latest, target: aarch64 }
           - { os: windows-latest, target: x64 }
           - { os: windows-latest, target: aarch64 }
-    steps:
+    steps: &wheel-steps
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -80,8 +93,19 @@ jobs:
           sccache: 'true'
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-${{ matrix.platform.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux || 'native' }}
+          name: ${{ runner.os == 'macOS' && 'macos' || 'wheels' }}-${{ matrix.platform.os }}-${{ matrix.platform.target }}-${{ matrix.platform.manylinux || 'native' }}
           path: dist
+
+  wheels-macos:
+    name: wheel (${{ matrix.platform.os }}, ${{ matrix.platform.target }})
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - { os: macos-latest, target: x86_64, manylinux: '' }
+          - { os: macos-latest, target: aarch64, manylinux: '' }
+    steps: *wheel-steps
 
   sdist:
     runs-on: ubuntu-latest
@@ -101,11 +125,11 @@ jobs:
           args: --out dist -m crates/python/Cargo.toml
       - uses: actions/upload-artifact@v4
         with:
-          name: wheels-sdist
+          name: sdist
           path: dist
 
   publish:
-    name: publish to PyPI
+    name: publish to PyPI (Linux and Windows)
     if: startsWith(github.ref, 'refs/tags/py-v')
     needs: [test, wheels, sdist]
     runs-on: ubuntu-latest
@@ -118,6 +142,25 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: wheels-*
+          merge-multiple: true
+          path: dist
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  publish-macos:
+    name: publish to PyPI (macOS and sdist)
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    needs: [publish, test-macos, wheels-macos, sdist]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/flamapy-countless
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: '{macos-*,sdist}'
           merge-multiple: true
           path: dist
       - run: ls -l dist
