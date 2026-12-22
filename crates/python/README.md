@@ -28,6 +28,9 @@ fm.satisfiable_configuration({'GPS': True, 'Basic': True}, backend='countless')
 fm.sampling(100, backend='countless')                  # uniform, distinct configurations
 ```
 
+With flamapy 3.0 every operation returns a result envelope: add `.value` to get the answer
+(`fm.configurations_number(backend='countless').value`). The plugin works with 2.9 and 3.0.
+
 The model is compiled once per `FLAMAFeatureModel`; every later call is one or two linear passes
 over the circuit. `random.seed(...)` makes `sampling` reproducible.
 

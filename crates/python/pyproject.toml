@@ -16,11 +16,11 @@ classifiers = [
     "Topic :: Software Development",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["flamapy-fw~=2.9", "flamapy-fm~=2.9"]
+dependencies = ["flamapy-fw>=2.9,<4", "flamapy-fm>=2.9,<4"]
 dynamic = ["version"]
 
 [project.optional-dependencies]
-test = ["pytest", "flamapy-sat~=2.9", "flamapy-bdd~=2.9"]
+test = ["pytest", "flamapy-sat>=2.9,<4", "flamapy-bdd>=2.9,<4"]
 
 [project.urls]
 Homepage = "https://github.com/juaquicar/countless"

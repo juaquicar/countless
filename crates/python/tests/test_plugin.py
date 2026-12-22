@@ -8,8 +8,10 @@ import pytest
 
 from flamapy.core.discover import DiscoverMetamodels
 from flamapy.core.exceptions import FlamaException
+from flamapy.core.manifest import PluginManifest
 from flamapy.interfaces.python.flamapy_feature_model import FLAMAFeatureModel
 from flamapy.metamodels.configuration_metamodel.models import Configuration
+from flamapy.metamodels.countless_metamodel import MANIFEST
 from flamapy.metamodels.countless_metamodel.models import CountlessModel
 from flamapy.metamodels.countless_metamodel.operations import (
     CountlessFeatureCounts,
@@ -65,13 +67,38 @@ def model_path(request, tmp_path):
     return os.path.join(EXAMPLES, f'{request.param}.uvl')
 
 
+class Facade:
+    """The facade with the bare values of 2.9: in 3.0 its operations return an envelope."""
+
+    def __init__(self, path):
+        self._fm = FLAMAFeatureModel(path)
+
+    def __getattr__(self, name):
+        def call(*args, **kwargs):
+            result = getattr(self._fm, name)(*args, **kwargs)
+            return getattr(result, 'value', result)
+        return call
+
+
 def facade(path):
-    return FLAMAFeatureModel(path)
+    return Facade(path)
 
 
 def test_plugin_is_discovered():
     names = [plugin.name for plugin in DiscoverMetamodels.instance().plugins]
-    assert 'countless_metamodel' in names
+    # The entry-point name since 3.0, the package name before.
+    assert 'countless' in names or 'countless_metamodel' in names
+
+
+def test_manifest_curves_grow_and_declare_the_failures():
+    curves = [MANIFEST.transformation_cost_curve,
+              *(capability.cost_curve for capability in MANIFEST.operations.values())]
+    for curve in curves:
+        sizes, costs = zip(*curve)
+        assert list(sizes) == sorted(set(sizes)) and list(costs) == sorted(costs)
+    if 'transformation_failure_curve' in PluginManifest.__dataclass_fields__:  # flamapy 3.0
+        assert MANIFEST.transformation_failure_at(2000) == 0
+        assert MANIFEST.transformation_failure_at(5000) == 0.19
 
 
 @pytest.mark.parametrize('operation', [
