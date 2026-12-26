@@ -98,7 +98,7 @@ def test_manifest_curves_grow_and_declare_the_failures():
         assert list(sizes) == sorted(set(sizes)) and list(costs) == sorted(costs)
     if 'transformation_failure_curve' in PluginManifest.__dataclass_fields__:  # flamapy 3.0
         assert MANIFEST.transformation_failure_at(2000) == 0
-        assert MANIFEST.transformation_failure_at(5000) == 0.19
+        assert MANIFEST.transformation_failure_at(5000) == 0.1
 
 
 @pytest.mark.parametrize('operation', [
